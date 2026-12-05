@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { loadKakaoSDK } from "../utils/kakao";
 
 const API_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+  import.meta.env.VITE_API_BASE_URL || "/api";
 
 const createEmptyClass = () => ({
   genre: "",
