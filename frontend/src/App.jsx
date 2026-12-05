@@ -36,6 +36,25 @@ const formatGenre = (genre) => {
   return genre.charAt(0).toUpperCase() + genre.slice(1);
 };
 
+// 두 좌표 사이의 거리 계산 (km)
+const getDistance = (lat1, lng1, lat2, lng2) => {
+  const toRad = (value) => (value * Math.PI) / 180;
+  const R = 6371;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLng / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+const NEARBY_RADIUS = 5;
+
 function App() {
   const [academies, setAcademies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,6 +96,12 @@ function App() {
   const [mapBounds, setMapBounds] = useState(null);
   const [isAreaSearchActive, setIsAreaSearchActive] = useState(false);
   const [fitBoundsTrigger, setFitBoundsTrigger] = useState(0);
+
+  // 내 위치 및 주변 학원 검색
+  const [userLocation, setUserLocation] = useState(null);
+  const [isNearbySearchActive, setIsNearbySearchActive] = useState(false);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [locationError, setLocationError] = useState("");
 
   // 사이드바 크기 조절
   const [sidebarWidth, setSidebarWidth] = useState(30);
@@ -250,6 +275,33 @@ useEffect(() => {
   const visibleAcademies = useMemo(() => {
     let result = filteredAcademies;
 
+    // 내 위치 기준 5km 이내 학원만 검색
+    if (isNearbySearchActive && userLocation) {
+      result = result
+        .map((academy) => {
+          const latitude = Number(academy.latitude);
+          const longitude = Number(academy.longitude);
+
+          if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            return null;
+          }
+
+          const distance = getDistance(
+            userLocation.latitude,
+            userLocation.longitude,
+            latitude,
+            longitude
+          );
+
+          return { ...academy, distance };
+        })
+        .filter(
+          (academy) =>
+            academy !== null && academy.distance <= NEARBY_RADIUS
+        )
+        .sort((a, b) => a.distance - b.distance);
+    }
+
     if (isAreaSearchActive && mapBounds) {
       result = result.filter((academy) => {
         const latitude = Number(academy.latitude);
@@ -343,6 +395,8 @@ useEffect(() => {
     selectedLevel,
     selectedDay,
     maxPrice,
+    isNearbySearchActive, // 추가
+    userLocation,
   ]);
 
   // 모바일 패널 높이 조절 시작
@@ -400,6 +454,63 @@ const handlePanelDragEnd = () => {
   const handleBoundsChange = useCallback((bounds) => {
     setMapBounds(bounds);
   }, []);
+
+  // 내 위치 가져오기 및 주변 학원 검색
+  const handleSearchNearby = () => {
+    if (!navigator.geolocation) {
+      setLocationError("이 브라우저에서는 위치 정보를 사용할 수 없습니다.");
+      return;
+    }
+
+    setNearbyLoading(true);
+    setLocationError("");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const location = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+
+        setUserLocation(location);
+        setIsNearbySearchActive(true);
+        setIsAreaSearchActive(false);
+        setSelectedAcademy(null);
+        setFitBoundsTrigger((prev) => prev + 1);
+        setNearbyLoading(false);
+      },
+      (error) => {
+        let message = "위치를 가져오지 못했습니다.";
+
+        if (error.code === 1) {
+          message = "위치 정보 접근 권한을 허용해주세요.";
+        } else if (error.code === 2) {
+          message = "현재 위치를 확인할 수 없습니다.";
+        } else if (error.code === 3) {
+          message = "위치 정보를 가져오는 시간이 초과되었습니다.";
+        }
+
+        setLocationError(message);
+        setNearbyLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  };
+
+  const handleShowAll = () => {
+  setIsNearbySearchActive(false);
+  setUserLocation(null);
+  setIsAreaSearchActive(false);
+  setLocationError("");
+  setSelectedAcademy(null);
+
+  // 지도 범위를 전체 학원에 맞게 다시 조정
+  setFitBoundsTrigger((prev) => prev + 1);
+};
 
   // 현재 지도 영역에서 검색
   const handleSearchThisArea = () => {
@@ -632,25 +743,24 @@ const handlePanelDragEnd = () => {
       </div>
         
         <div className="sidebar-content">
-          {!isAdminMode && (
-            <header className="sidebar-header">
-        <div className="sidebar-header-top">
-          <div>
-            <div className="logo">DANCE MAP</div>
-            <p>Find Your Dance Academy</p>
-          </div>
+  <header className="sidebar-header">
+    <div className="sidebar-header-top">
+      <div>
+        <div className="logo">DANCE MAP</div>
+        <p>Find Your Dance Academy</p>
+      </div>
 
-          <button
-            type="button"
-            className="admin-toggle-button"
-            onClick={handleOpenAdmin}
-          >
-            관리자 전환
-          </button>
-        </div>
-      </header>
-          )}
-          {isAdminMode ? (
+      <button
+        type="button"
+        className="admin-toggle-button"
+        onClick={isAdminMode ? handleCloseAdmin : handleOpenAdmin}
+      >
+        {isAdminMode ? "학원 목록" : "관리자 전환"}
+      </button>
+    </div>
+  </header>
+
+  {isAdminMode ? (
             !adminAuthChecked ? (
               <div className="empty-message">
                 관리자 인증을 확인하고 있습니다...
@@ -945,14 +1055,25 @@ const handlePanelDragEnd = () => {
                   </select>
                 </div>
 
-                {isAreaSearchActive && (
-                  <div className="area-search-status">
-                    <span>현재 지도 영역 검색 중</span>
-                    <button onClick={handleResetAreaSearch}>
-                      전체 지역 보기
-                    </button>
-                  </div>
-                )}
+                {(isAreaSearchActive || isNearbySearchActive) && (
+  <div className="area-search-status">
+    <span>
+      {isNearbySearchActive
+        ? "내 주변 학원 검색 중"
+        : "현재 지도 영역 검색 중"}
+    </span>
+
+    <button
+      onClick={
+        isNearbySearchActive
+          ? handleShowAll
+          : handleResetAreaSearch
+      }
+    >
+      {isNearbySearchActive ? "전체 보기" : "전체 지역 보기"}
+    </button>
+  </div>
+)}
 
                 {loading ? (
                   <div className="empty-message">
@@ -1179,26 +1300,37 @@ const handlePanelDragEnd = () => {
         
       {/* 모바일 전용 검색 컨트롤 */}
       {!isAdminMode && (
-        <div className="mobile-map-controls">
-          {/* 검색창 */}
-          <div className="mobile-map-search">
-            <input
-              type="text"
-              placeholder="학원명 또는 주소 검색"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-            />
-          </div>
+        <div className="mobile-map-search">
+          <input
+            type="text"
+            placeholder="학원명 또는 주소 검색"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+          />
 
-          {/* 상세 정보 입력 버튼 */}
           <button
             type="button"
-            className="mobile-detail-filter"
+            className="mobile-filter-icon"
             onClick={() => setIsMobileFilterOpen(true)}
+            aria-label="상세 검색 조건 열기"
+            title="상세 검색 조건"
           >
-            <span>☷</span>
-            <span>상세 정보 입력</span>
-            <span className="mobile-filter-arrow">⌄</span>
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <circle cx="9" cy="6" r="2" fill="white" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <circle cx="15" cy="12" r="2" fill="white" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="11" cy="18" r="2" fill="white" />
+            </svg>
           </button>
         </div>
       )}
@@ -1320,16 +1452,29 @@ const handlePanelDragEnd = () => {
             <span className="search-area-icon">⌖</span>
             이 지역으로 검색
           </button>
+
+          <button
+            className="search-area-button"
+            onClick={handleSearchNearby}
+            disabled={nearbyLoading}
+          >
+            {nearbyLoading ? "위치 확인 중..." : "내 주변 학원 찾기"}
+          </button>
+
+          {locationError && (
+            <p className="location-error">{locationError}</p>
+          )}
         </div>
 
         <div className="map-wrapper">
           <MapView
-            academies={visibleAcademies}
-            onSelect={handleSelectAcademy}
-            selectedAcademyId={selectedAcademy?.id}
-            sidebarWidth={sidebarWidth}
-            onBoundsChange={handleBoundsChange}
-            fitBoundsTrigger={fitBoundsTrigger}
+             academies={visibleAcademies}
+              onSelect={handleSelectAcademy}
+              selectedAcademyId={selectedAcademy?.id}
+              sidebarWidth={sidebarWidth}
+              onBoundsChange={handleBoundsChange}
+              fitBoundsTrigger={fitBoundsTrigger}
+              userLocation={userLocation}
           />
         </div>
       </main>
