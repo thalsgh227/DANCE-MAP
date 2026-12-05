@@ -1,0 +1,2372 @@
+/* 전체 레이아웃 */
+.app-layout {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* 왼쪽 사이드바 */
+.sidebar {
+  flex: 0 0 auto;
+  min-width: 18%;
+  max-width: 45%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-right: 1px solid #eeeeee;
+  overflow: hidden;
+}
+
+/* 사이드바 상단 */
+.sidebar-header {
+  flex-shrink: 0;
+  padding: 28px 24px 22px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  color: #111111;
+}
+
+.sidebar-header p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #999999;
+  letter-spacing: 0.3px;
+}
+
+/* 사이드바 내부 스크롤 */
+.sidebar-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 16px 24px;
+  overscroll-behavior: contain;
+}
+
+/* 검색 영역 */
+.search-section {
+  margin-bottom: 30px;
+}
+
+.search-section h2 {
+  margin-bottom: 16px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.search-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fafafa;
+  transition: border 0.2s;
+}
+
+.search-input:focus {
+  border-color: #222222;
+  background: #ffffff;
+}
+
+/* 섹션 공통 */
+.filter-section,
+.result-section {
+  margin-bottom: 30px;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title h3,
+.detail-header h3 {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* 초기화 버튼 */
+.reset-button {
+  border: none;
+  background: none;
+  color: #888888;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  color: #111111;
+}
+
+/* 필터 */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555555;
+}
+
+.filter-group select,
+.price-input-wrapper input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dddddd;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 13px;
+}
+
+.filter-group select:focus,
+.price-input-wrapper input:focus {
+  border-color: #222222;
+}
+
+/* 가격 입력 */
+.price-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.price-input-wrapper input {
+  padding-right: 35px;
+}
+
+.price-input-wrapper span {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: #888888;
+}
+
+/* 검색 결과 */
+.result-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #888888;
+}
+
+.academy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+}
+
+/* 학원 카드 */
+.academy-card {
+  padding: 16px;
+  border: 1px solid #eeeeee;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #ffffff;
+}
+
+.academy-card:hover {
+  border-color: #999999;
+  background: #fafafa;
+}
+
+.academy-card.selected {
+  border: 1px solid #222222;
+  background: #f8f8f8;
+}
+
+.academy-card h4 {
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.academy-address {
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #888888;
+  line-height: 1.5;
+}
+
+/* 장르 태그 */
+.genre-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.genre-tag {
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #eeeeee;
+  color: #444444;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 상세 정보 */
+.detail-section {
+  padding: 18px;
+  border: 1px solid #dddddd;
+  border-radius: 10px;
+  background: #fafafa;
+  margin-bottom: 20px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.close-button {
+  width: 27px;
+  height: 27px;
+  border: none;
+  border-radius: 5px;
+  background: #eeeeee;
+  color: #555555;
+  cursor: pointer;
+}
+
+.detail-section > h4 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.detail-address,
+.detail-info {
+  margin-bottom: 8px;
+  color: #666666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.detail-info a {
+  color: #222222;
+  text-decoration: underline;
+}
+
+/* 수업 정보 */
+.class-list {
+  margin-top: 22px;
+}
+
+.class-list h5 {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.class-card {
+  padding: 13px;
+  margin-bottom: 9px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #eeeeee;
+}
+
+.class-title {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.class-card p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #777777;
+}
+
+/* 안내 메시지 */
+.message {
+  padding: 20px 10px;
+  color: #999999;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.error-message {
+  padding: 15px;
+  border-radius: 7px;
+  background: #fff1f1;
+  color: #c0392b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 사이드바 크기 조절 바 */
+.resize-handle {
+  flex: 0 0 6px;
+  height: 100%;
+  background: #f1f1f1;
+  cursor: col-resize;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5;
+  touch-action: none;
+  transition: background 0.15s;
+}
+
+.resize-handle:hover {
+  background: #dddddd;
+}
+
+.resize-handle-line {
+  width: 2px;
+  height: 42px;
+  border-radius: 4px;
+  background: #aaaaaa;
+  transition: background 0.15s;
+}
+
+.resize-handle:hover .resize-handle-line {
+  background: #333333;
+}
+
+/* 오른쪽 지도 */
+.map-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.map-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+.kakao-map {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+}
+
+/* 작은 화면 */
+.mobile-map-search {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-map-search {
+    display: block;
+    position: absolute;
+    z-index: 12;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    height: 48px;
+  }
+
+  .mobile-map-search input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .mobile-map-search input:focus {
+    border-color: #777;
+  }
+
+  .sidebar .search-section {
+    display: none !important;
+  }
+
+  .sidebar-content {
+    padding: 16px;
+  }
+
+  .sidebar-header {
+    padding: 20px 16px;
+  }
+
+  .sidebar-header .logo {
+    font-size: 20px;
+  }
+
+  .search-section h2 {
+    font-size: 17px;
+  }
+
+  .academy-card {
+    padding: 12px;
+  }
+}
+
+/* ========================================
+   지도 검색 버튼
+======================================== */
+
+/* 지도 검색 버튼 영역 */
+.map-search-controls {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 지도 영역에서 검색 */
+.map-search-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  height: 46px;
+  padding: 0 22px;
+
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 30px;
+
+  background: #ffffff;
+  color: #222222;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.map-search-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.map-search-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.map-search-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 전체 지역 버튼 */
+.map-reset-button {
+  height: 46px;
+  padding: 0 18px;
+
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 30px;
+
+  background: #ffffff;
+  color: #333333;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.map-reset-button:hover {
+  background: #f5f5f5;
+}
+
+/* 현재 영역 검색 상태 */
+.area-search-status {
+  margin-bottom: 12px;
+  padding: 10px;
+  border-radius: 6px;
+  background: #f2f2f2;
+  color: #555555;
+  font-size: 12px;
+}
+
+/* 지도 오류 */
+.map-error {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #fff1f1;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+/* 사이드바 헤더 내부 */
+.sidebar-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 관리자 화면 전환 버튼 */
+.admin-mode-button {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid #222222;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-mode-button:hover,
+.admin-mode-button.active {
+  background: #222222;
+  color: #ffffff;
+}
+
+/* 관리자 화면 */
+.admin-panel {
+  width: 100%;
+}
+
+.admin-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.admin-heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.admin-heading p {
+  margin-top: 6px;
+  color: #888888;
+  font-size: 12px;
+}
+
+.admin-back-button {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* 관리자 섹션 */
+.admin-section {
+  margin-bottom: 28px;
+}
+
+.admin-section > h3,
+.admin-class-heading h3 {
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* 입력 필드 */
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.admin-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555555;
+}
+
+.admin-field input,
+.admin-field select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.admin-field input:focus,
+.admin-field select:focus {
+  border-color: #222222;
+  outline: none;
+}
+
+/* 위도, 경도 및 시간 입력 */
+.admin-coordinate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* 수업 추가 영역 */
+.admin-class-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.admin-class-heading h3 {
+  margin-bottom: 0;
+}
+
+.add-class-button {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 5px;
+  background: #222222;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-class-card {
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.admin-class-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  font-size: 13px;
+}
+
+.remove-class-button {
+  border: none;
+  background: none;
+  color: #d04444;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* 등록 버튼 */
+.admin-submit-button {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 7px;
+  background: #222222;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.admin-submit-button:hover {
+  background: #444444;
+}
+
+.admin-submit-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* 등록 결과 */
+.admin-success,
+.admin-error {
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-success {
+  background: #edf8ef;
+  color: #287a3d;
+}
+
+.admin-error {
+  background: #fff1f1;
+  color: #c0392b;
+}
+
+.address-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.address-search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.address-search-button {
+  flex-shrink: 0;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.address-search-button:hover {
+  background: #444;
+}
+
+.address-search-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.admin-field input[readonly] {
+  background: #f2f2f2;
+  color: #666;
+  cursor: default;
+}
+
+/* 관리자 전체 컨테이너 */
+.admin-container {
+  width: 100%;
+}
+
+/* 관리자 탭 */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.admin-tab {
+  height: 42px;
+  border: 1px solid #dddddd;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #666666;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-tab:hover {
+  border-color: #222222;
+  color: #222222;
+}
+
+.admin-tab.active {
+  border-color: #222222;
+  background: #222222;
+  color: #ffffff;
+}
+
+.admin-tab span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #eeeeee;
+  color: #333333;
+  font-size: 10px;
+}
+
+.admin-tab.active span {
+  background: #ffffff;
+  color: #222222;
+}
+
+/* 학원 관리 */
+.academy-management {
+  width: 100%;
+}
+
+.management-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.management-heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.management-heading p {
+  margin-top: 6px;
+  color: #888888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.management-count {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #eeeeee;
+  color: #555555;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 학원 관리 목록 */
+.management-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.management-card {
+  padding: 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 9px;
+  background: #ffffff;
+  transition: border 0.2s;
+}
+
+.management-card:hover {
+  border-color: #bbbbbb;
+}
+
+.management-card-info h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #222222;
+  overflow-wrap: anywhere;
+}
+
+.management-card-info > p {
+  margin-bottom: 6px;
+  color: #777777;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.management-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.management-tags span {
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #eeeeee;
+  color: #444444;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.management-card-info .management-class-count {
+  margin-top: 9px;
+  margin-bottom: 0;
+  color: #999999;
+  font-size: 11px;
+}
+
+/* 학원 관리 버튼 */
+.management-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eeeeee;
+}
+
+.management-actions button {
+  flex: 1;
+  height: 34px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.management-edit-button {
+  border: 1px solid #222222;
+  background: #ffffff;
+  color: #222222;
+}
+
+.management-edit-button:hover:not(:disabled) {
+  background: #222222;
+  color: #ffffff;
+}
+
+.management-delete-button {
+  border: 1px solid #e4caca;
+  background: #ffffff;
+  color: #c0392b;
+}
+
+.management-delete-button:hover:not(:disabled) {
+  border-color: #c0392b;
+  background: #c0392b;
+  color: #ffffff;
+}
+
+.management-actions button:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+/* 수업이 없는 경우 */
+.admin-no-classes {
+  margin-bottom: 14px;
+  padding: 15px;
+  border: 1px dashed #cccccc;
+  border-radius: 7px;
+  color: #888888;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 관리자 화면 반응형 */
+@media (max-width: 768px) {
+  .admin-tabs {
+    gap: 6px;
+  }
+
+  .admin-tab {
+    font-size: 12px;
+  }
+
+  .management-card {
+    padding: 12px;
+  }
+
+  .management-heading h2 {
+    font-size: 18px;
+  }
+}
+
+/* 관리자 로그인 화면 */
+.admin-login-container {
+  width: 100%;
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  box-sizing: border-box;
+}
+
+.admin-login-form {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-login-header {
+  margin-bottom: 12px;
+}
+
+.admin-login-label {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.admin-login-header h2 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.admin-login-header p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.admin-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-login-field label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-login-field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  box-sizing: border-box;
+  font-size: 14px;
+  outline: none;
+}
+
+.admin-login-field input:focus {
+  border-color: #222;
+}
+
+.admin-login-error {
+  margin: 0;
+  color: #d33;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-login-submit {
+  height: 48px;
+  border: none;
+  border-radius: 7px;
+  background: #222;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-login-cancel {
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #777;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 관리자 세션 정보 */
+.admin-session-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  background: #f5f5f5;
+  border-radius: 8px;
+}
+
+.admin-session-bar span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+}
+
+.admin-session-bar button {
+  border: none;
+  background: transparent;
+  color: #d33;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 학원 목록 정렬 */
+.academy-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.academy-list-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sort-select {
+  min-width: 125px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-select:focus {
+  border-color: #555;
+}
+
+/* 플로팅 지도 검색 버튼 */
+.map-search-control,
+.map-search-controls {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 플로팅 버튼 디자인 */
+.search-area-button,
+.map-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  height: 48px;
+  padding: 0 24px;
+
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+
+  background: #ffffff;
+  color: #222222;
+
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.12);
+
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-area-button:hover:not(:disabled),
+.map-search-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.1),
+    0 12px 28px rgba(0, 0, 0, 0.16);
+}
+
+.search-area-button:disabled,
+.map-search-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.search-area-icon {
+  font-size: 19px;
+  line-height: 1;
+}
+
+/* 지도 영역 기준으로 플로팅 */
+.map-area {
+  position: relative;
+}
+
+
+
+/* =================================
+   학원 상세 정보 패널
+================================= */
+
+.detail-panel {
+  position: absolute;
+  top: 8px;
+  bottom: 40px;
+  height: auto;
+
+  /* App.jsx에서 실제 사이드바 너비에 맞춰 설정 */
+  left: 30%;
+
+  width: 340px;
+  height: 100%;
+  box-sizing: border-box;
+
+  z-index: 20;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #ffffff;
+  border-right: 1px solid #e8e8e8;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.08);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+
+  border-radius: 14px;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10);
+
+  top: 16px;
+  bottom: 16px;
+  height: auto;
+
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+
+  overflow: hidden;
+}
+
+.detail-panel.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 상세 패널 내부 */
+
+.detail-panel-content {
+  width: 100%;
+  height: 100%;
+  padding: 28px 24px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* 헤더 */
+
+.detail-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.detail-eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  color: #999999;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.detail-panel-header h2 {
+  flex: 1;
+  margin: 0;
+  color: #222222;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.detail-close-button {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f3f3f3;
+  color: #555555;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.detail-close-button:hover {
+  background: #e5e5e5;
+}
+
+/* 기본 정보 */
+
+.detail-basic-info {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 23px 0;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.detail-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-info-row > span {
+  color: #999999;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detail-info-row p {
+  margin: 0;
+  color: #333333;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.detail-info-row a {
+  color: #333333;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 수업 정보 */
+
+.detail-class-section {
+  padding-top: 24px;
+}
+
+.detail-class-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.detail-class-heading h3 {
+  margin: 0;
+  color: #222222;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.detail-class-heading > span {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f2f2f2;
+  color: #555555;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.detail-class-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-class-card {
+  padding: 17px;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  background: #ffffff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.detail-class-card:hover {
+  border-color: #cccccc;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.detail-class-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.detail-class-card-top strong {
+  color: #222222;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.detail-class-card-top > span {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #f3f3f3;
+  color: #666666;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.detail-class-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 13px;
+}
+
+.detail-class-meta > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-class-meta > div > span {
+  flex: 0 0 45px;
+  color: #999999;
+  font-size: 12px;
+}
+
+.detail-class-meta p {
+  margin: 0;
+  color: #444444;
+  font-size: 12px;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.detail-class-meta .detail-class-price {
+  color: #222222;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.detail-empty {
+  padding: 24px 12px;
+  border-radius: 10px;
+  background: #f7f7f7;
+  color: #888888;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 스크롤바 */
+
+.detail-panel-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.detail-panel-content::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: #dddddd;
+}
+
+.detail-panel-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 반응형 */
+
+@media (max-width: 1100px) {
+  .detail-panel {
+    width: 300px;
+  }
+
+  .detail-panel-content {
+    padding: 24px 19px;
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-panel {
+    width: 260px;
+  }
+
+  .detail-panel-content {
+    padding: 20px 16px;
+  }
+
+  .detail-panel-header h2 {
+    font-size: 19px;
+  }
+}
+
+/* 장르 이름 첫 글자 대문자 */
+.genre-name {
+  text-transform: capitalize;
+}
+
+.add-genre-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.add-genre-area input {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-genre-area button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   MOBILE MAP LAYOUT
+========================================= */
+
+.mobile-sheet-handle,
+.mobile-detail-handle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-layout {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* 지도 전체 화면 */
+  .map-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    z-index: 1;
+  }
+
+  .map-wrapper,
+  .kakao-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 학원 목록 패널 */
+  .sidebar {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    width: 100% !important;
+    min-width: 0;
+    max-width: none;
+
+    height: var(--mobile-panel-height, 45dvh);
+    max-height: 90dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.13);
+
+    overflow: hidden;
+    transition: none;
+  }
+
+  /* 목록 패널 손잡이 */
+  .mobile-sheet-handle {
+    display: flex;
+    flex: 0 0 48px;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    padding: 0;
+    background: #fff;
+
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .mobile-sheet-handle:active {
+    cursor: grabbing;
+  }
+
+  .mobile-sheet-handle button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .mobile-sheet-handle button > span:first-child,
+  .mobile-detail-handle > span {
+    display: block;
+    width: 42px;
+    height: 5px;
+    border-radius: 10px;
+    background: #c5c5c5;
+  }
+
+  .mobile-sheet-handle-text {
+    font-size: 10px;
+    font-weight: 600;
+    color: #777;
+  }
+
+  /* 목록 패널 내부 스크롤 */
+  .sidebar-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 16px 24px;
+  }
+
+  /* 모바일 검색 */
+  .mobile-map-search {
+    display: block;
+    position: absolute;
+    z-index: 12;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    height: 48px;
+  }
+
+  .mobile-map-search input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    outline: none;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  /* 목록 미리보기 / 확장 */
+  .mobile-panel-preview .search-section,
+  .mobile-panel-preview .filter-section {
+    display: none;
+  }
+
+  .mobile-panel-expanded .search-section,
+  .mobile-panel-expanded .filter-section {
+    display: block;
+  }
+
+  .academy-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  padding-bottom: 16px;
+  }
+
+
+  .academy-list {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  }
+
+  .mobile-panel-preview .academy-list {
+   /* flex: 0 1 auto;*/
+  max-height: none !important;
+  overflow-y: visible !important;
+  }
+
+  .academy-card {
+    width: 100%;
+    padding: 12px;
+  }
+
+  /* 지도 위 영역 검색 버튼 */
+  .map-search-control {
+    position: absolute;
+    z-index: 12;
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .search-area-button {
+    width: 100%;
+    height: 42px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* 상세 패널 */
+  .detail-panel {
+    position: absolute !important;
+    z-index: 30;
+
+    left: 0 !important;
+    right: 0;
+    bottom: 0;
+    top: auto !important;
+
+    width: 100% !important;
+    height: var(--mobile-panel-height, 65dvh) !important;
+    max-height: 90dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    border-radius: 20px 20px 0 0;
+    background: #fff;
+
+    transform: translateY(110%);
+    transition: transform 0.28s ease;
+
+    overflow: hidden;
+  }
+
+  .detail-panel.visible {
+    transform: translateY(0);
+  }
+
+  /* 상세 패널 손잡이 */
+  .mobile-detail-handle {
+    display: flex;
+    flex: 0 0 38px;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    background: #fff;
+
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .mobile-detail-handle:active {
+    cursor: grabbing;
+  }
+
+  /* 상세 내용 스크롤 */
+  .detail-panel-content {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 16px 30px;
+  }
+
+  .detail-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #fff;
+  }
+
+  .detail-panel-header h2 {
+    font-size: 19px;
+  }
+
+  .detail-close-button {
+    flex: 0 0 auto;
+  }
+
+  /* 관리자 화면 */
+  .admin-mode .sidebar {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    z-index: 40;
+  }
+
+  .admin-mode .mobile-sheet-handle {
+    display: none;
+  }
+
+  .admin-mode .sidebar-content {
+    padding: 0 16px 30px;
+  }
+
+  .resize-handle {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+  .mobile-panel-preview {
+    min-height: 0;
+  }
+
+  .sidebar-content {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .academy-section {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .academy-list {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+
+}
+
+
+/* =========================================
+   DESKTOP ACADEMY LIST SCROLL
+========================================= */
+
+@media (min-width: 769px) {
+  .sidebar {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .search-section,
+  .filter-section {
+    flex-shrink: 0;
+  }
+
+  .academy-section {
+     overflow: visible;
+  }
+
+  .academy-list {
+    overflow: visible;
+  }
+
+  .academy-card {
+    flex-shrink: 0;
+  }
+
+}
+
+/* 사이드바 브랜드 헤더 */
+@media (min-width: 769px) {
+  .sidebar-brand {
+    flex-shrink: 0;
+    padding: 28px 0 24px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .sidebar-brand h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #171717;
+  }
+
+  .sidebar-brand p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 0.3px;
+  }
+
+/* 모바일에서도 동일한 디자인 */
+@media (max-width: 768px) {
+  .sidebar-header {
+    padding: 20px 16px;
+  }
+
+  .sidebar-header .logo {
+    font-size: 25px;
+  }
+}
+}
+
+/* 모바일 상세 패널 열림/닫힘 애니메이션 */
+@media (max-width: 768px) {
+  .sidebar {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar.detail-open {
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-header {
+    position: static !important;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-panel {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .detail-panel-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .detail-panel-header {
+    position: static !important;
+    flex-shrink: 0;
+  }
+
+  .detail-basic-info,
+  .detail-class-section {
+    flex-shrink: 0;
+  }
+}
+
+
+/* 모바일 지도 검색 컨트롤 */
+.mobile-map-controls {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .map-area {
+    position: relative;
+  }
+
+  .mobile-map-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: absolute;
+    top: 15px;
+    left: 16px;
+    right: 16px;
+    z-index: 100;
+  }
+
+  /* 검색창 */
+  .mobile-map-search {
+    width: 100%;
+  }
+
+  .mobile-map-search input {
+    width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    font-size: 14px;
+  }
+
+  /* 장르 버튼 */
+  .mobile-genre-buttons {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .mobile-genre-buttons::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-genre-buttons button {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 17px;
+    border: 1px solid #ddd;
+    border-radius: 22px;
+    background: #fff;
+    color: #555;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .mobile-genre-buttons button.active {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+  }
+
+  /* 상세 검색 조건 */
+  .mobile-detail-filter {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 46px;
+    padding: 0 17px;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    background: #fff;
+    color: #555;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-filter-arrow {
+    margin-left: auto;
+    font-size: 20px;
+  }
+
+  /* 상세 검색 패널 */
+  .mobile-filter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(0,0,0,.38);
+  }
+
+  .mobile-filter-sheet {
+    width: 100%;
+    max-height: 80dvh;
+    box-sizing: border-box;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    background: #fff;
+    overflow-y: auto;
+  }
+
+  .mobile-filter-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eee;
+  }
+
+  .mobile-filter-sheet-header h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+
+  .mobile-filter-sheet-header button {
+    border: none;
+    background: none;
+    font-size: 28px;
+  }
+
+  .mobile-filter-sheet-content {
+    padding: 20px 0;
+  }
+
+  .mobile-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+
+  .mobile-filter-group label {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .mobile-filter-group select,
+  .mobile-filter-group input {
+    height: 46px;
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+  }
+
+  .mobile-filter-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .mobile-filter-actions button {
+    height: 48px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  .mobile-filter-reset {
+    width: 85px;
+    border: 1px solid #ddd;
+    background: #fff;
+  }
+
+  .mobile-filter-apply {
+    flex: 1;
+    border: none;
+    background: #111;
+    color: #fff;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 모바일 검색 컨트롤 전체 */
+  .mobile-map-controls {
+    position: absolute !important;
+    top: 15px !important;
+    left: 16px !important;
+    right: 16px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  /* 기존 개별 위치 지정 초기화 */
+  .mobile-map-search,
+  .mobile-genre-buttons,
+  .mobile-detail-filter {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 검색창 */
+  .mobile-map-search {
+    flex-shrink: 0;
+  }
+
+  .mobile-map-search input {
+    position: static !important;
+    width: 100% !important;
+    height: 46px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 장르 버튼 */
+  .mobile-genre-buttons {
+    display: flex !important;
+    flex-shrink: 0;
+    overflow-x: auto !important;
+    gap: 9px !important;
+  }
+
+  .mobile-genre-buttons button {
+    flex-shrink: 0;
+  }
+
+  /* 상세 검색 조건 */
+  .mobile-detail-filter {
+    display: flex !important;
+    flex-shrink: 0;
+    align-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 학원 목록 패널 이동 애니메이션 */
+  .sidebar {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 상세 정보 입력 패널이 열리면 학원 목록 내리기 */
+  .sidebar.filter-open {
+    transform: translateY(100%) !important;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 검색 컨트롤 전체 */
+  .mobile-map-controls {
+    top: 15px !important;
+    display: block !important;
+  }
+
+  /* 검색창은 전체 너비 */
+  .mobile-map-search {
+    width: 100% !important;
+  }
+
+  /* 상세 정보 입력 버튼: 검색창 왼쪽 아래 */
+  .mobile-detail-filter {
+    position: absolute !important;
+    top: 56px !important;
+    left: 0 !important;
+    right: auto !important;
+
+    width: fit-content !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+
+    white-space: nowrap;
+    border-radius: 22px !important;
+  }
+
+  /* 이 지역으로 검색: 같은 줄 오른쪽 */
+  @media (max-width: 768px) {
+  .map-search-control {
+    position: absolute !important;
+    top: 71px !important;
+
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+
+    width: fit-content !important;
+    max-width: calc(100% - 32px) !important;
+    margin: 0 !important;
+  }
+
+  .map-search-control button {
+    width: fit-content !important;
+    min-width: 0 !important;
+    white-space: nowrap;
+  }
+}
+
+  .map-search-control button {
+    width: fit-content !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-header {
+    transform: translateY(-25px);
+  }
+}
+
+/* 데스크톱 관리자 전환 버튼 표시 */
+@media (min-width: 769px) {
+  .admin-toggle,
+  .admin-mode-toggle {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 9999 !important;
+  }
+}
+
+/* 데스크톱 관리자 전환 버튼 */
+.admin-toggle-button {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .admin-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    padding: 9px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    background: #fff;
+    color: #333;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+  }
+
+  .admin-toggle-button:hover {
+    background: #f5f5f5;
+  }
+
+  .sidebar-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
