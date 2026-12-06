@@ -15,6 +15,10 @@ function MapView({
   fitBoundsTrigger = 0,
   userLocation,
   isEventNearbySearchActive = false,
+
+    // 주변 검색 반경
+  nearbyRadius = 5,
+  onNearbyRadiusChange,
 }) {
   const mapElement = useRef(null);
   const mapRef = useRef(null);
@@ -23,6 +27,8 @@ function MapView({
   const userOverlayRef = useRef(null);
   const initialBoundsSet = useRef(false);
   const lastFitTrigger = useRef(0);
+
+const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
 
   const [mapInstance, setMapInstance] = useState(null);
   const [error, setError] = useState("");
@@ -478,6 +484,52 @@ targetLevel = Math.min(targetLevel + 1, 14);
         ref={mapElement}
         className="kakao-map"
       />
+      {/* 주변 검색 거리 설정 */}
+<div
+  className="map-radius-control"
+  onMouseDown={(e) => e.stopPropagation()}
+  onTouchStart={(e) => e.stopPropagation()}
+>
+  {isRadiusPanelOpen && (
+    <div className="map-radius-panel">
+      <div className="map-radius-header">
+        <span>주변 검색 거리</span>
+        <strong>{nearbyRadius}km</strong>
+      </div>
+
+      <input
+        type="range"
+        min="1"
+        max="20"
+        step="1"
+        value={nearbyRadius}
+        onChange={(e) =>
+          onNearbyRadiusChange?.(Number(e.target.value))
+        }
+        className="map-radius-slider"
+      />
+
+      <div className="map-radius-range">
+        <span>1km</span>
+        <span>20km</span>
+      </div>
+    </div>
+  )}
+
+  <button
+    type="button"
+    className={`map-radius-button ${
+      isRadiusPanelOpen ? "active" : ""
+    }`}
+    onClick={() =>
+      setIsRadiusPanelOpen((prev) => !prev)
+    }
+    aria-label="주변 검색 거리 설정"
+    aria-expanded={isRadiusPanelOpen}
+  >
+    <span>⌖</span>
+  </button>
+</div>
     </div>
   );
 }

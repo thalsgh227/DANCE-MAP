@@ -54,7 +54,7 @@ const getDistance = (lat1, lng1, lat2, lng2) => {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
-const NEARBY_RADIUS = 5;
+//const NEARBY_RADIUS = 5;
 
 function App() {
   const [academies, setAcademies] = useState([]);
@@ -130,8 +130,13 @@ const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
   // 내 위치 및 주변 학원 검색
   const [userLocation, setUserLocation] = useState(null);
   const [isNearbySearchActive, setIsNearbySearchActive] = useState(false);
+  
+  // 주변 검색 반경 (km)
+  const [nearbyRadius, setNearbyRadius] = useState(5);
   const [nearbyLoading, setNearbyLoading] = useState(false);
   const [locationError, setLocationError] = useState("");
+
+  
 
   // 사이드바 크기 조절
   const [sidebarWidth, setSidebarWidth] = useState(30);
@@ -358,10 +363,10 @@ if (
   });
 }
 
-// 내 주변 학원 검색일 때만 5km 제한 적용
+// 내 주변 학원 검색일 때만 적용
 if (isNearbySearchActive) {
   result = result.filter(
-    (academy) => academy.distance <= NEARBY_RADIUS
+    (academy) => academy.distance <= nearbyRadius
   );
 }
 
@@ -465,6 +470,7 @@ if (sortOrder === "distance") {
     selectedLevel,
     selectedDay,
     maxPrice,
+    nearbyRadius,
     isNearbySearchActive, // 추가
     userLocation,
   ]);
@@ -532,12 +538,12 @@ const visibleEvents = useMemo(() => {
     });
   }
 
-  // 내 주변 이벤트 검색일 때만 5km 제한
+  // 내 주변 이벤트 검색일 때만 제한
   if (isEventNearbySearchActive) {
-    result = result.filter(
-      (event) => event.distance <= NEARBY_RADIUS
-    );
-  }
+  result = result.filter(
+    (event) => event.distance <= nearbyRadius
+  );
+}
 
   // 정렬
   return [...result].sort((a, b) => {
@@ -574,6 +580,7 @@ const visibleEvents = useMemo(() => {
   eventCategory,
   eventGenre,
   isEventAreaSearchActive,
+  nearbyRadius,
   isEventNearbySearchActive,
   mapBounds,
   userLocation,
@@ -1198,19 +1205,27 @@ const handleDeleteEvent = async (event) => {
   }, [academies]);
 
   return (
-    <div className={`app-layout mobile-panel-${mobilePanelState} ${
-                      isAdminMode ? "admin-mode" : ""
-                  }`}>
+    <div
+  className={`app-layout mobile-panel-${mobilePanelState} ${
+    isAdminMode ? "admin-mode" : ""
+  }`}
+  style={{
+    "--mobile-panel-height": `${
+      selectedAcademy || selectedEvent
+        ? detailPanelHeight
+        : listPanelHeight
+    }dvh`,
+  }}
+>
       {/* 왼쪽: 검색 및 학원 목록 */}
       <aside
         className={`sidebar ${
   selectedAcademy || selectedEvent ? "detail-open" : ""
 } ${isMobileFilterOpen ? "filter-open" : ""}`}
 
-  style={{
-    width: `${sidebarWidth}%`,
-    "--mobile-panel-height": `${listPanelHeight}dvh`,
-  }}
+ style={{
+  width: `${sidebarWidth}%`,
+}}
       >
       <div
         className="mobile-sheet-handle"
@@ -2504,6 +2519,8 @@ const handleDeleteEvent = async (event) => {
             fitBoundsTrigger={fitBoundsTrigger}
             userLocation={userLocation}
             isEventNearbySearchActive={isEventNearbySearchActive}
+            nearbyRadius={nearbyRadius}
+            onNearbyRadiusChange={setNearbyRadius}
           />
         </div>
       
