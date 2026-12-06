@@ -2223,7 +2223,9 @@ const handleDeleteEvent = async (event) => {
     {selectedEvent.description && (
       <section className="detail-class-section">
         <h3>상세 설명</h3>
-        <p>{selectedEvent.description}</p>
+        <p className="event-description">
+  {selectedEvent.description}
+</p>
       </section>
     )}
   </div>
