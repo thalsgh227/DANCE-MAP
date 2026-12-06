@@ -61,6 +61,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [lastUpdated, setLastUpdated] = useState("");
+
   // 현재 지도 모드
 const [mapMode, setMapMode] = useState("academy");
 
@@ -159,6 +161,40 @@ const [deletingEventId, setDeletingEventId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
 
+
+useEffect(() => {
+  const fetchLastUpdated = async () => {
+    try {
+      const response = await fetch(`${API_URL}/last-updated`);
+
+      if (!response.ok) {
+        throw new Error("날짜 조회 실패");
+      }
+
+      const data = await response.json();
+
+      if (data.last_updated_at) {
+        const formattedDate = new Date(
+          data.last_updated_at
+        ).toLocaleDateString("ko-KR", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+
+        setLastUpdated(formattedDate.replace(/\. /g, ".").replace(/\.$/, ""));
+      } else {
+        setLastUpdated("기록 없음");
+      }
+    } catch (error) {
+      console.error("마지막 변경 날짜 조회 오류:", error);
+      setLastUpdated("");
+    }
+  };
+
+  fetchLastUpdated();
+}, [refreshKey]);
 
   // 학원 데이터 가져오기
   useEffect(() => {
@@ -1266,6 +1302,11 @@ const handleDeleteEvent = async (event) => {
       <div>
         <div className="logo">DANCE MAP</div>
         <p>Find Your Dance Life</p>
+        <span className="data-update-date">
+  {lastUpdated
+    ? `DATA UPDATED · ${lastUpdated}`
+    : "DATA UPDATED"}
+</span>
       </div>
 
       <button

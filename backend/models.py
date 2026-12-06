@@ -84,3 +84,14 @@ class Event(Base):
     description = Column(Text)
 
     created_at = Column(DateTime, server_default=func.now())
+
+class DataMetadata(Base):
+    __tablename__ = "data_metadata"
+
+    id = Column(Integer, primary_key=True, default=1)
+
+    last_updated_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now()
+    )

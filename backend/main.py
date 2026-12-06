@@ -1,7 +1,7 @@
 
 from typing import List, Optional, Literal
 from decimal import Decimal
-from datetime import date, time
+from datetime import date, time, datetime, timezone
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from database import get_db, engine
-from models import Academy, DanceClass, Genre, Event
+from models import Academy, DanceClass, Genre, Event, DataMetadata
 
 from auth import (
     authenticate_admin,
@@ -24,6 +24,9 @@ app = FastAPI(title="DANCE MAP API")
 
 # 배틀·공연 이벤트 테이블 생성
 Event.__table__.create(bind=engine, checkfirst=True)
+
+# 데이터 변경 기록 테이블 생성
+DataMetadata.__table__.create(bind=engine, checkfirst=True)
 
 
 # CORS 설정
@@ -180,6 +183,44 @@ def find_event(db: Session, event_id: int):
 
     return event
 
+# 전체 데이터 마지막 변경 시각 갱신
+def update_last_updated(db: Session):
+    metadata = (
+        db.query(DataMetadata)
+        .filter(DataMetadata.id == 1)
+        .first()
+    )
+
+    if metadata is None:
+        metadata = DataMetadata(id=1)
+        db.add(metadata)
+    else:
+        metadata.last_updated_at = func.now()
+
+    db.flush()
+
+# 마지막 데이터 변경 날짜 조회
+@app.get("/last-updated")
+def get_last_updated(db: Session = Depends(get_db)):
+    metadata = (
+        db.query(DataMetadata)
+        .filter(DataMetadata.id == 1)
+        .first()
+    )
+
+    if metadata is None:
+        return {"last_updated_at": None}
+
+    updated_at = metadata.last_updated_at
+
+    # DB에서 timezone 정보 없이 반환된 경우 UTC로 처리
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=timezone.utc)
+
+    return {
+        "last_updated_at": updated_at.isoformat()
+    }
+
 # 기본 확인
 @app.get("/")
 def home():
@@ -223,6 +264,7 @@ def create_genre(
     try:
         new_genre = Genre(name=name)
         db.add(new_genre)
+        update_last_updated(db)
         db.commit()
         db.refresh(new_genre)
 
@@ -292,6 +334,8 @@ def create_academy(
 
             db.add(new_class)
             new_classes.append(new_class)
+
+        update_last_updated(db)
 
         db.commit()
         db.refresh(new_academy)
@@ -367,6 +411,8 @@ def update_academy(
             db.add(new_class)
             new_classes.append(new_class)
 
+        update_last_updated(db)
+        
         db.commit()
         db.refresh(academy)
 
@@ -406,6 +452,7 @@ def delete_academy(
         # 학원 삭제
         db.delete(academy)
 
+        update_last_updated(db)
         db.commit()
 
         return {
@@ -468,6 +515,8 @@ def create_event(
         )
 
         db.add(new_event)
+
+        update_last_updated(db)
         db.commit()
         db.refresh(new_event)
 
@@ -518,6 +567,7 @@ def update_event(
         event.end_time = event_data.end_time
         event.description = event_data.description
 
+        update_last_updated(db)
         db.commit()
         db.refresh(event)
 
@@ -547,6 +597,8 @@ def delete_event(
 
     try:
         db.delete(event)
+
+        update_last_updated(db)
         db.commit()
 
         return {
