@@ -32,7 +32,7 @@ DataMetadata.__table__.create(bind=engine, checkfirst=True)
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://192.168.0.25:5173"],
+    allow_origins=["http://192.168.0.25:5173", "https://dance-map-taupe.vercel.app/"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
