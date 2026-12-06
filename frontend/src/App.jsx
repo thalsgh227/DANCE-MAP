@@ -275,32 +275,36 @@ useEffect(() => {
   const visibleAcademies = useMemo(() => {
     let result = filteredAcademies;
 
-    // 내 위치 기준 5km 이내 학원만 검색
-    if (isNearbySearchActive && userLocation) {
-      result = result
-        .map((academy) => {
-          const latitude = Number(academy.latitude);
-          const longitude = Number(academy.longitude);
+    // 내 위치 또는 거리순 정렬 기준으로 학원까지의 거리 계산
+if (
+  userLocation &&
+  (isNearbySearchActive || sortOrder === "distance")
+) {
+  result = result.map((academy) => {
+    const latitude = Number(academy.latitude);
+    const longitude = Number(academy.longitude);
 
-          if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-            return null;
-          }
-
-          const distance = getDistance(
-            userLocation.latitude,
-            userLocation.longitude,
-            latitude,
-            longitude
-          );
-
-          return { ...academy, distance };
-        })
-        .filter(
-          (academy) =>
-            academy !== null && academy.distance <= NEARBY_RADIUS
-        )
-        .sort((a, b) => a.distance - b.distance);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return { ...academy, distance: Infinity };
     }
+
+    const distance = getDistance(
+      userLocation.latitude,
+      userLocation.longitude,
+      latitude,
+      longitude
+    );
+
+    return { ...academy, distance };
+  });
+}
+
+// 내 주변 학원 검색일 때만 5km 제한 적용
+if (isNearbySearchActive) {
+  result = result.filter(
+    (academy) => academy.distance <= NEARBY_RADIUS
+  );
+}
 
     if (isAreaSearchActive && mapBounds) {
       result = result.filter((academy) => {
@@ -315,6 +319,13 @@ useEffect(() => {
         );
       });
     }
+
+    // 거리순 정렬
+if (sortOrder === "distance") {
+  return [...result].sort(
+    (a, b) => a.distance - b.distance
+  );
+}
 
     if (sortOrder === "default") {
       return result;
@@ -501,14 +512,82 @@ const handlePanelDragEnd = () => {
     );
   };
 
+  // 정렬 기준 변경
+const handleSortChange = (event) => {
+  const nextSortOrder = event.target.value;
+
+  // 다른 정렬 기준은 바로 적용
+  if (nextSortOrder !== "distance") {
+    setSortOrder(nextSortOrder);
+    return;
+  }
+
+  // 이미 위치 정보가 있으면 바로 거리순 정렬
+  if (userLocation) {
+    setSortOrder("distance");
+    return;
+  }
+
+  // 위치 정보가 없는 경우 현재 위치 요청
+  if (!navigator.geolocation) {
+    setLocationError("이 브라우저에서는 위치 정보를 사용할 수 없습니다.");
+    return;
+  }
+
+  setNearbyLoading(true);
+  setLocationError("");
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      setUserLocation({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      });
+
+      setSortOrder("distance");
+      setNearbyLoading(false);
+    },
+    (error) => {
+      let message = "위치를 가져오지 못했습니다.";
+
+      if (error.code === 1) {
+        message = "위치 정보 접근 권한을 허용해주세요.";
+      } else if (error.code === 2) {
+        message = "현재 위치를 확인할 수 없습니다.";
+      } else if (error.code === 3) {
+        message = "위치 정보를 가져오는 시간이 초과되었습니다.";
+      }
+
+      setLocationError(message);
+      setNearbyLoading(false);
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    }
+  );
+};
+
   const handleShowAll = () => {
+  // 검색어 및 상세 조건 필터 초기화
+  setKeyword("");
+  setSelectedGenre("");
+  setSelectedLevel("");
+  setSelectedDay("");
+  setMaxPrice("");
+  setSortOrder("default");
+
+  // 지도 영역 및 주변 검색 초기화
+  setIsAreaSearchActive(false);
   setIsNearbySearchActive(false);
   setUserLocation(null);
-  setIsAreaSearchActive(false);
+
+  // 선택 및 오류 상태 초기화
   setLocationError("");
   setSelectedAcademy(null);
 
-  // 지도 범위를 전체 학원에 맞게 다시 조정
+  // 지도 범위를 전체 학원에 맞게 조정
   setFitBoundsTrigger((prev) => prev + 1);
 };
 
@@ -1043,11 +1122,10 @@ const handlePanelDragEnd = () => {
                     className="sort-select"
                     aria-label="학원 정렬 기준"
                     value={sortOrder}
-                    onChange={(event) =>
-                      setSortOrder(event.target.value)
-                    }
+                    onChange={handleSortChange}
                   >
                     <option value="default">기본순</option>
+                    <option value="distance">거리순</option>
                     <option value="price-asc">금액 낮은순</option>
                     <option value="price-desc">금액 높은순</option>
                     <option value="name-asc">이름순</option>
@@ -1055,25 +1133,32 @@ const handlePanelDragEnd = () => {
                   </select>
                 </div>
 
-                {(isAreaSearchActive || isNearbySearchActive) && (
-  <div className="area-search-status">
-    <span>
-      {isNearbySearchActive
-        ? "내 주변 학원 검색 중"
-        : "현재 지도 영역 검색 중"}
-    </span>
+                {(
+                  isAreaSearchActive ||
+                  isNearbySearchActive ||
+                  keyword.trim() !== "" ||
+                  selectedGenre !== "" ||
+                  selectedLevel !== "" ||
+                  selectedDay !== "" ||
+                  maxPrice !== ""
+                ) && (
+                  <div className="area-search-status">
+                    <span>
+                      {isNearbySearchActive
+                        ? "내 주변 학원 검색 중"
+                        : isAreaSearchActive
+                        ? "현재 지도 영역 검색 중"
+                        : "검색 조건 적용 중"}
+                    </span>
 
-    <button
-      onClick={
-        isNearbySearchActive
-          ? handleShowAll
-          : handleResetAreaSearch
-      }
-    >
-      {isNearbySearchActive ? "전체 보기" : "전체 지역 보기"}
-    </button>
-  </div>
-)}
+                    <button
+                      type="button"
+                      onClick={handleShowAll}
+                    >
+                      전체 지역 보기
+                    </button>
+                  </div>
+                )}
 
                 {loading ? (
                   <div className="empty-message">

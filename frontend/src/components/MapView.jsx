@@ -252,14 +252,14 @@ useEffect(() => {
     bounds.extend(position);
   });
 
-  // 최초 학원 데이터가 들어왔을 때만 지도 범위 조정
-  if (
-    markersRef.current.length > 0 &&
-    !initialBoundsSet.current
-  ) {
-    mapInstance.setBounds(bounds, 80);
-    initialBoundsSet.current = true;
-  }
+ // 최초 학원 데이터가 들어왔을 때 부드럽게 지도 범위 조정
+if (
+  markersRef.current.length > 0 &&
+  !initialBoundsSet.current
+) {
+  mapInstance.panTo(bounds, 80);
+  initialBoundsSet.current = true;
+}
 }, [mapInstance, academies, onSelect, selectedAcademyId]);
 
  
@@ -310,8 +310,9 @@ useEffect(() => {
   // 표시할 좌표가 없으면 종료
   if (positionCount === 0) return;
 
-  // 모든 좌표가 화면에 들어오도록 자동 확대/축소
-  mapInstance.setBounds(bounds, 100, 80, 100, 80);
+  
+  // 모든 좌표가 화면에 들어오도록 부드럽게 확대/축소 및 이동
+  mapInstance.panTo(bounds, 100);
 
 }, [mapInstance, fitBoundsTrigger, academies, userLocation]);
 
