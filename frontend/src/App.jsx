@@ -1801,17 +1801,19 @@ const handleDeleteEvent = async (event) => {
                         </p>
 
                         <div className="academy-genres">
-                          {(academy.classes || []).map(
-                            (danceClass, index) => (
-                              <span
-                                key={`${academy.id}-${index}`}
-                                className="genre-tag"
-                              >
-                                {formatGenre(danceClass.genre)}
-                              </span>
-                            )
-                          )}
-                        </div>
+  {[...new Set(
+    (academy.classes || []).map(
+      (danceClass) => danceClass.genre
+    )
+  )].map((genre) => (
+    <span
+      key={`${academy.id}-${genre}`}
+      className="genre-tag"
+    >
+      {formatGenre(genre)}
+    </span>
+  ))}
+</div>
                       </button>
                     ))}
                   </div>
