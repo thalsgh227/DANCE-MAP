@@ -502,13 +502,24 @@ const handlePanelDragEnd = () => {
   };
 
   const handleShowAll = () => {
+  // 검색어 및 상세 조건 필터 초기화
+  setKeyword("");
+  setSelectedGenre("");
+  setSelectedLevel("");
+  setSelectedDay("");
+  setMaxPrice("");
+  setSortOrder("default");
+
+  // 지도 영역 및 주변 검색 초기화
+  setIsAreaSearchActive(false);
   setIsNearbySearchActive(false);
   setUserLocation(null);
-  setIsAreaSearchActive(false);
+
+  // 선택 및 오류 상태 초기화
   setLocationError("");
   setSelectedAcademy(null);
 
-  // 지도 범위를 전체 학원에 맞게 다시 조정
+  // 지도 범위를 전체 학원에 맞게 조정
   setFitBoundsTrigger((prev) => prev + 1);
 };
 
@@ -1055,25 +1066,32 @@ const handlePanelDragEnd = () => {
                   </select>
                 </div>
 
-                {(isAreaSearchActive || isNearbySearchActive) && (
-  <div className="area-search-status">
-    <span>
-      {isNearbySearchActive
-        ? "내 주변 학원 검색 중"
-        : "현재 지도 영역 검색 중"}
-    </span>
+                {(
+                  isAreaSearchActive ||
+                  isNearbySearchActive ||
+                  keyword.trim() !== "" ||
+                  selectedGenre !== "" ||
+                  selectedLevel !== "" ||
+                  selectedDay !== "" ||
+                  maxPrice !== ""
+                ) && (
+                  <div className="area-search-status">
+                    <span>
+                      {isNearbySearchActive
+                        ? "내 주변 학원 검색 중"
+                        : isAreaSearchActive
+                        ? "현재 지도 영역 검색 중"
+                        : "검색 조건 적용 중"}
+                    </span>
 
-    <button
-      onClick={
-        isNearbySearchActive
-          ? handleShowAll
-          : handleResetAreaSearch
-      }
-    >
-      {isNearbySearchActive ? "전체 보기" : "전체 지역 보기"}
-    </button>
-  </div>
-)}
+                    <button
+                      type="button"
+                      onClick={handleShowAll}
+                    >
+                      전체 지역 보기
+                    </button>
+                  </div>
+                )}
 
                 {loading ? (
                   <div className="empty-message">
