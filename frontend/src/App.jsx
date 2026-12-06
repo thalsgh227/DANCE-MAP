@@ -2164,7 +2164,20 @@ const handleDeleteEvent = async (event) => {
             </>
           )}
           {selectedEvent && mapMode === "event" && (
-  <div className="detail-panel-content">
+  <>
+    <div
+      className="mobile-detail-handle"
+      onPointerDown={(event) =>
+        handlePanelDragStart(event, "detail")
+      }
+      onPointerMove={handlePanelDragMove}
+      onPointerUp={handlePanelDragEnd}
+      onPointerCancel={handlePanelDragEnd}
+    >
+      <span />
+    </div>
+
+    <div className="detail-panel-content">
     <div className="detail-panel-header">
       <div>
         <span className="detail-eyebrow">
@@ -2229,6 +2242,7 @@ const handleDeleteEvent = async (event) => {
       </section>
     )}
   </div>
+  </>
 )}
         </aside>
       )}
