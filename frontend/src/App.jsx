@@ -2228,12 +2228,6 @@ const handleDeleteEvent = async (event) => {
       ? setKeyword(event.target.value)
       : setEventKeyword(event.target.value)
   }
-  onKeyDown={(event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      event.currentTarget.blur();
-    }
-  }}
   onKeyUp={(event) => {
     if (event.key === "Enter") {
       event.currentTarget.blur();
