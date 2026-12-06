@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from database import get_db, engine
+from database import get_db, engine, Base
 from models import Academy, DanceClass, Genre, Event, DataMetadata
 
 from auth import (
@@ -22,11 +22,7 @@ from auth import (
 
 app = FastAPI(title="DANCE MAP API")
 
-# 배틀·공연 이벤트 테이블 생성
-Event.__table__.create(bind=engine, checkfirst=True)
-
-# 데이터 변경 기록 테이블 생성
-DataMetadata.__table__.create(bind=engine, checkfirst=True)
+Base.metadata.create_all(bind=engine)
 
 
 # CORS 설정
