@@ -28,7 +28,7 @@ Base.metadata.create_all(bind=engine)
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://192.168.0.25:5173", "https://dance-map-taupe.vercel.app/"],
+    allow_origins=["http://192.168.0.25:5173", "https://dance-map-taupe.vercel.app",  "https://dance-kouv2uhxn-dance-map.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
