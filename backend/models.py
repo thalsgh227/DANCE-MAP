@@ -7,6 +7,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     Time,
+    Date,
     ForeignKey,
     DateTime,
     func
@@ -51,4 +52,35 @@ class Genre(Base):
 
     id = Column(BigInteger, primary_key=True, index=True)
     name = Column(String(50), nullable=False, unique=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id = Column(BigInteger, primary_key=True, index=True)
+
+    # BATTLE 또는 PERFORMANCE
+    category = Column(String(20), nullable=False)
+
+    # 스트릿댄스 장르
+    genre = Column(String(50), nullable=False)
+
+    # 이벤트 이름
+    title = Column(String(150), nullable=False)
+
+    # 장소 정보
+    address = Column(Text, nullable=False)
+    latitude = Column(Numeric(10, 7), nullable=False)
+    longitude = Column(Numeric(10, 7), nullable=False)
+
+    # 개최 날짜 및 시간
+    event_date = Column(Date, nullable=False)
+    start_time = Column(Time)
+    end_time = Column(Time)
+
+    # 상세 설명
+    description = Column(Text)
+
     created_at = Column(DateTime, server_default=func.now())

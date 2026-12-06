@@ -1,7 +1,7 @@
 
 from typing import List, Optional, Literal
 from decimal import Decimal
-from datetime import time
+from datetime import date, time
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,8 +9,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from database import get_db
-from models import Academy, DanceClass, Genre
+from database import get_db, engine
+from models import Academy, DanceClass, Genre, Event
 
 from auth import (
     authenticate_admin,
@@ -21,6 +21,9 @@ from auth import (
 
 
 app = FastAPI(title="DANCE MAP API")
+
+# 배틀·공연 이벤트 테이블 생성
+Event.__table__.create(bind=engine, checkfirst=True)
 
 
 # CORS 설정
@@ -60,6 +63,24 @@ class AdminLoginRequest(BaseModel):
 
 class GenreCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
+
+
+# 배틀·공연 등록 및 수정 요청 형식
+class EventCreate(BaseModel):
+    category: Literal["BATTLE", "PERFORMANCE"]
+    genre: str = Field(min_length=1, max_length=50)
+    title: str = Field(min_length=1, max_length=150)
+
+    address: str = Field(min_length=1)
+    latitude: Decimal = Field(ge=-90, le=90)
+    longitude: Decimal = Field(ge=-180, le=180)
+
+    event_date: date
+    start_time: Optional[time] = None
+    end_time: Optional[time] = None
+
+    description: Optional[str] = None
+
 
 # 학원 정보 직렬화
 def academy_to_dict(academy, classes):
@@ -119,6 +140,45 @@ def get_academy_classes(db: Session, academy_id: int):
         .all()
     )
 
+
+# 이벤트 정보 직렬화
+def event_to_dict(event):
+    return {
+        "id": event.id,
+        "category": event.category,
+        "genre": event.genre,
+        "title": event.title,
+        "address": event.address,
+        "latitude": float(event.latitude),
+        "longitude": float(event.longitude),
+        "event_date": event.event_date.isoformat(),
+        "start_time": (
+            event.start_time.strftime("%H:%M")
+            if event.start_time else None
+        ),
+        "end_time": (
+            event.end_time.strftime("%H:%M")
+            if event.end_time else None
+        ),
+        "description": event.description,
+    }
+
+
+# 이벤트 조회 공통 함수
+def find_event(db: Session, event_id: int):
+    event = (
+        db.query(Event)
+        .filter(Event.id == event_id)
+        .first()
+    )
+
+    if event is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 이벤트를 찾을 수 없습니다.",
+        )
+
+    return event
 
 # 기본 확인
 @app.get("/")
@@ -360,6 +420,147 @@ def delete_academy(
         raise HTTPException(
             status_code=500,
             detail="학원 삭제 중 오류가 발생했습니다.",
+        )
+
+# 이벤트 전체 조회
+@app.get("/events")
+def get_events(
+    category: Optional[Literal["BATTLE", "PERFORMANCE"]] = None,
+    genre: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    query = db.query(Event)
+
+    if category:
+        query = query.filter(Event.category == category)
+
+    if genre:
+        query = query.filter(Event.genre == genre)
+
+    events = (
+        query
+        .order_by(Event.event_date.asc(), Event.start_time.asc())
+        .all()
+    )
+
+    return [event_to_dict(event) for event in events]
+
+
+# 이벤트 등록
+@app.post("/events")
+def create_event(
+    event_data: EventCreate,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    try:
+        new_event = Event(
+            category=event_data.category,
+            genre=event_data.genre,
+            title=event_data.title,
+            address=event_data.address,
+            latitude=event_data.latitude,
+            longitude=event_data.longitude,
+            event_date=event_data.event_date,
+            start_time=event_data.start_time,
+            end_time=event_data.end_time,
+            description=event_data.description,
+        )
+
+        db.add(new_event)
+        db.commit()
+        db.refresh(new_event)
+
+        return {
+            "message": "이벤트가 성공적으로 등록되었습니다.",
+            "event": event_to_dict(new_event),
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("이벤트 등록 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="이벤트 등록 중 오류가 발생했습니다.",
+        )
+
+
+# 특정 이벤트 조회
+@app.get("/events/{event_id}")
+def get_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+):
+    event = find_event(db, event_id)
+    return event_to_dict(event)
+
+
+# 이벤트 수정
+@app.put("/events/{event_id}")
+def update_event(
+    event_id: int,
+    event_data: EventCreate,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    event = find_event(db, event_id)
+
+    try:
+        event.category = event_data.category
+        event.genre = event_data.genre
+        event.title = event_data.title
+        event.address = event_data.address
+        event.latitude = event_data.latitude
+        event.longitude = event_data.longitude
+        event.event_date = event_data.event_date
+        event.start_time = event_data.start_time
+        event.end_time = event_data.end_time
+        event.description = event_data.description
+
+        db.commit()
+        db.refresh(event)
+
+        return {
+            "message": "이벤트 정보가 성공적으로 수정되었습니다.",
+            "event": event_to_dict(event),
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("이벤트 수정 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="이벤트 수정 중 오류가 발생했습니다.",
+        )
+
+
+# 이벤트 삭제
+@app.delete("/events/{event_id}")
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    event = find_event(db, event_id)
+
+    try:
+        db.delete(event)
+        db.commit()
+
+        return {
+            "message": "이벤트가 성공적으로 삭제되었습니다.",
+            "deleted_id": event_id,
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("이벤트 삭제 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="이벤트 삭제 중 오류가 발생했습니다.",
         )
 
 @app.post("/admin/login")

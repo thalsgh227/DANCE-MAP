@@ -2542,3 +2542,142 @@
     z-index: 50 !important;
   }
 }
+
+/* 지도 모드 전환 버튼 */
+.map-mode-switcher {
+  position: absolute;
+  z-index: 20;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.map-mode-switcher button {
+  min-width: 100px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #555;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-mode-switcher button.active {
+  background: #222;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .map-mode-switcher {
+    bottom: 20px;
+  }
+
+  .map-mode-switcher button {
+    min-width: 95px;
+    padding: 10px 16px;
+  }
+}
+
+
+/* 모바일 하단 플로팅 모드 전환 */
+.mobile-mode-switcher {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* 기존 지도 상단 전환 버튼 숨기기 */
+  .map-mode-switcher {
+    display: none !important;
+  }
+
+  /* 하단 플로팅 버튼 */
+  .mobile-mode-switcher {
+    display: flex;
+    position: fixed;
+
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+
+    width: min(280px, calc(100% - 40px));
+    height: 54px;
+
+    padding: 5px;
+    gap: 5px;
+
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 18px;
+
+    box-shadow: 0 5px 24px rgba(0, 0, 0, 0.2);
+
+    z-index: 10000;
+  }
+
+  .mobile-mode-switcher button {
+    flex: 1;
+
+    border: none;
+    border-radius: 13px;
+
+    background: transparent;
+    color: #777;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mobile-mode-switcher button.active {
+    background: #171717;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  .mobile-mode-switcher button:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar .filter-section {
+    display: none !important;
+  }
+}
+
+/* 모바일 '~개 학원 보기' 버튼 파란색 */
+@media (max-width: 768px) {
+  .mobile-filter-overlay .apply-filter-button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+
+  .mobile-filter-overlay .apply-filter-button:active {
+    background: #1d4ed8 !important;
+  }
+}
+
+/* iOS Chrome 모바일 검색창 확대 방지 */
+@media (max-width: 768px) {
+  .mobile-map-search input {
+    font-size: 16px !important;
+    line-height: 22px !important;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+}
