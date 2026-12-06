@@ -2,16 +2,23 @@
 import { useEffect, useRef, useState } from "react";
 import { loadKakaoSDK } from "../utils/kakao";
 
-const KAKAO_KEY = import.meta.env.VITE_KAKAO_MAP_KEY;
-
 function MapView({
   academies = [],
+  events = [],
+  mode = "academy",
   onSelect,
+  onSelectEvent,
   selectedAcademyId,
+  selectedEventId,
   sidebarWidth,
   onBoundsChange,
   fitBoundsTrigger = 0,
   userLocation,
+  isEventNearbySearchActive = false,
+
+    // 주변 검색 반경
+  nearbyRadius = 5,
+  onNearbyRadiusChange,
 }) {
   const mapElement = useRef(null);
   const mapRef = useRef(null);
@@ -21,6 +28,8 @@ function MapView({
   const initialBoundsSet = useRef(false);
   const lastFitTrigger = useRef(0);
 
+const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
+
   const [mapInstance, setMapInstance] = useState(null);
   const [error, setError] = useState("");
 
@@ -29,7 +38,6 @@ function MapView({
     if (!mapRef.current || !window.kakao) return;
 
     const bounds = mapRef.current.getBounds();
-
     const southWest = bounds.getSouthWest();
     const northEast = bounds.getNorthEast();
 
@@ -60,10 +68,7 @@ function MapView({
         setMapInstance(map);
       } catch (err) {
         console.error(err);
-
-        if (!cancelled) {
-          setError(err.message);
-        }
+        if (!cancelled) setError(err.message);
       }
     };
 
@@ -71,11 +76,7 @@ function MapView({
 
     return () => {
       cancelled = true;
-
-      markersRef.current.forEach((marker) => {
-        marker.setMap(null);
-      });
-
+      markersRef.current.forEach((marker) => marker.setMap(null));
       markersRef.current = [];
       mapRef.current = null;
     };
@@ -85,9 +86,7 @@ function MapView({
   useEffect(() => {
     if (!mapInstance) return;
 
-    const handleIdle = () => {
-      reportBounds();
-    };
+    const handleIdle = () => reportBounds();
 
     window.kakao.maps.event.addListener(
       mapInstance,
@@ -106,237 +105,356 @@ function MapView({
     };
   }, [mapInstance, onBoundsChange]);
 
-  
- // 내 위치 원판 표시
-useEffect(() => {
-  if (!mapInstance || !window.kakao || !userLocation) return;
+  // 내 위치 원판 표시
+  useEffect(() => {
+    if (!mapInstance || !window.kakao || !userLocation) return;
 
-  const kakao = window.kakao;
+    const kakao = window.kakao;
 
-  const position = new kakao.maps.LatLng(
-    userLocation.latitude,
-    userLocation.longitude
-  );
-
-  // 기존 원판과 중앙 점 제거
-  if (userCircleRef.current) {
-    userCircleRef.current.setMap(null);
-  }
-
-  if (userOverlayRef.current) {
-    userOverlayRef.current.setMap(null);
-  }
-
-  // 내 위치 중심의 반투명 원판
-  const circle = new kakao.maps.Circle({
-    center: position,
-    radius: 100,
-    strokeWeight: 2,
-    strokeColor: "#4285F4",
-    strokeOpacity: 0.8,
-    fillColor: "#4285F4",
-    fillOpacity: 0.15,
-    map: mapInstance,
-  });
-
-  userCircleRef.current = circle;
-
-  // 중앙의 파란색 위치 점
-  const dot = document.createElement("div");
-
-  dot.style.cssText = `
-    width: 16px;
-    height: 16px;
-    background: #4285F4;
-    border: 3px solid white;
-    border-radius: 50%;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
-    box-sizing: border-box;
-  `;
-
-  const overlay = new kakao.maps.CustomOverlay({
-    position,
-    content: dot,
-    xAnchor: 0.5,
-    yAnchor: 0.5,
-    zIndex: 10,
-    map: mapInstance,
-  });
-
-  userOverlayRef.current = overlay;
-
-  return () => {
-    circle.setMap(null);
-    overlay.setMap(null);
-  };
-}, [mapInstance, userLocation]);
-
-  // 학원 마커 업데이트
-useEffect(() => {
-  if (!mapInstance || !window.kakao) return;
-
-  const kakao = window.kakao;
-  const bounds = new kakao.maps.LatLngBounds();
-
-  // 마커 이미지 생성 함수
-  const createMarkerImage = (color) => {
-    const svg = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="42" viewBox="0 0 36 42">
-        <path
-          d="M18 1 C8.6 1 1 8.6 1 18 C1 29 18 41 18 41 C18 41 35 29 35 18 C35 8.6 27.4 1 18 1Z"
-          fill="${color}"
-          stroke="white"
-          stroke-width="2"
-        />
-        <circle cx="18" cy="18" r="6" fill="white"/>
-      </svg>
-    `;
-
-    const imageUrl =
-      "data:image/svg+xml;charset=utf-8," +
-      encodeURIComponent(svg);
-
-    return new kakao.maps.MarkerImage(
-      imageUrl,
-      new kakao.maps.Size(36, 42),
-      {
-        offset: new kakao.maps.Point(18, 42),
-      }
-    );
-  };
-
-  // 일반 마커와 선택 마커 이미지
-  const normalImage = createMarkerImage("#4285F4");
-  const selectedImage = createMarkerImage("#FF7A00");
-
-  // 기존 마커 삭제
-  markersRef.current.forEach((marker) => {
-    marker.setMap(null);
-  });
-
-  markersRef.current = [];
-
-  // 새 마커 생성
-  academies.forEach((academy) => {
-    const lat = Number(academy.latitude);
-    const lng = Number(academy.longitude);
-
-    if (
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng) ||
-      !academy.latitude ||
-      !academy.longitude
-    ) {
-      return;
-    }
-
-    const position = new kakao.maps.LatLng(lat, lng);
-
-    // 현재 선택된 학원인지 확인
-    const isSelected =
-      String(academy.id) === String(selectedAcademyId);
-
-    const marker = new kakao.maps.Marker({
-      position,
-      map: mapInstance,
-      title: academy.name,
-      image: isSelected ? selectedImage : normalImage,
-      zIndex: isSelected ? 10 : 1,
-    });
-
-    kakao.maps.event.addListener(marker, "click", () => {
-      onSelect?.(academy);
-    });
-
-    markersRef.current.push(marker);
-    bounds.extend(position);
-  });
-
- // 최초 학원 데이터가 들어왔을 때 부드럽게 지도 범위 조정
-if (
-  markersRef.current.length > 0 &&
-  !initialBoundsSet.current
-) {
-  mapInstance.panTo(bounds, 80);
-  initialBoundsSet.current = true;
-}
-}, [mapInstance, academies, onSelect, selectedAcademyId]);
-
- 
- // 검색 버튼을 눌렀을 때 내 위치와 검색된 학원 전체 표시
-useEffect(() => {
-  if (!mapInstance || !window.kakao) return;
-
-  if (
-    !fitBoundsTrigger ||
-    lastFitTrigger.current === fitBoundsTrigger
-  ) {
-    return;
-  }
-
-  lastFitTrigger.current = fitBoundsTrigger;
-
-  const kakao = window.kakao;
-  const bounds = new kakao.maps.LatLngBounds();
-
-  let positionCount = 0;
-
-  // 내 위치 추가
-  if (userLocation) {
-    const userPosition = new kakao.maps.LatLng(
+    const position = new kakao.maps.LatLng(
       userLocation.latitude,
       userLocation.longitude
     );
 
-    bounds.extend(userPosition);
-    positionCount++;
-  }
-
-  // 검색된 학원 좌표 추가
-  academies.forEach((academy) => {
-    const lat = Number(academy.latitude);
-    const lng = Number(academy.longitude);
-
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-      return;
+    if (userCircleRef.current) {
+      userCircleRef.current.setMap(null);
     }
 
-    const position = new kakao.maps.LatLng(lat, lng);
+    if (userOverlayRef.current) {
+      userOverlayRef.current.setMap(null);
+    }
 
-    bounds.extend(position);
-    positionCount++;
-  });
+    const circle = new kakao.maps.Circle({
+      center: position,
+      radius: 100,
+      strokeWeight: 2,
+      strokeColor: "#4285F4",
+      strokeOpacity: 0.8,
+      fillColor: "#4285F4",
+      fillOpacity: 0.15,
+      map: mapInstance,
+    });
 
-  // 표시할 좌표가 없으면 종료
-  if (positionCount === 0) return;
+    userCircleRef.current = circle;
+
+    const dot = document.createElement("div");
+
+    dot.style.cssText = `
+      width: 16px;
+      height: 16px;
+      background: #4285F4;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+      box-sizing: border-box;
+    `;
+
+    const overlay = new kakao.maps.CustomOverlay({
+      position,
+      content: dot,
+      xAnchor: 0.5,
+      yAnchor: 0.5,
+      zIndex: 10,
+      map: mapInstance,
+    });
+
+    userOverlayRef.current = overlay;
+
+    return () => {
+      circle.setMap(null);
+      overlay.setMap(null);
+    };
+  }, [mapInstance, userLocation]);
+
+  // 학원 / 이벤트 마커 업데이트
+  useEffect(() => {
+    if (!mapInstance || !window.kakao) return;
+
+    const kakao = window.kakao;
+    const bounds = new kakao.maps.LatLngBounds();
+
+    const activeItems =
+      mode === "academy" ? academies : events;
+
+    const activeSelectedId =
+      mode === "academy"
+        ? selectedAcademyId
+        : selectedEventId;
+
+    // 마커 이미지 생성 함수
+    const createMarkerImage = (color, isSelected = false) => {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="42" viewBox="0 0 36 42">
+          <path
+            d="M18 1 C8.6 1 1 8.6 1 18 C1 29 18 41 18 41 C18 41 35 29 35 18 C35 8.6 27.4 1 18 1Z"
+            fill="${color}"
+            stroke="${isSelected ? "#263238" : "white"}"
+            stroke-width="${isSelected ? 3 : 2}"
+          />
+          <circle cx="18" cy="18" r="6" fill="white"/>
+        </svg>
+      `;
+
+      const imageUrl =
+        "data:image/svg+xml;charset=utf-8," +
+        encodeURIComponent(svg);
+
+      return new kakao.maps.MarkerImage(
+        imageUrl,
+        new kakao.maps.Size(36, 42),
+        {
+          offset: new kakao.maps.Point(18, 42),
+        }
+      );
+    };
+
+    // 학원 마커
+    const academyNormalImage = createMarkerImage("#4285F4");
+    const academySelectedImage = createMarkerImage("#FF7A00", true);
+
+    // 배틀 마커
+const battleNormalImage = createMarkerImage("#8B5CF6");
+const battleSelectedImage = createMarkerImage("#FF7A00", true);
+
+// 공연 마커
+const performanceNormalImage = createMarkerImage("#14B8A6");
+const performanceSelectedImage = createMarkerImage("#FF7A00", true);
+
+    // 기타 이벤트 마커
+    const defaultEventImage = createMarkerImage("#64748B");
+
+    // 기존 마커 삭제
+    markersRef.current.forEach((marker) => {
+      marker.setMap(null);
+    });
+
+    markersRef.current = [];
+
+    // 현재 모드의 데이터로 새 마커 생성
+    activeItems.forEach((item) => {
+      const lat = Number(item.latitude);
+      const lng = Number(item.longitude);
+
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        item.latitude == null ||
+        item.longitude == null
+      ) {
+        return;
+      }
+
+      const position = new kakao.maps.LatLng(lat, lng);
+
+      const isSelected =
+        String(item.id) === String(activeSelectedId);
+
+      // 이벤트 유형에 따른 마커 이미지 선택
+      let markerImage;
+
+      if (mode === "academy") {
+        markerImage = isSelected
+          ? academySelectedImage
+          : academyNormalImage;
+      } else {
+        const category = String(item.category || "").toUpperCase();
+
+        if (category === "BATTLE") {
+          markerImage = isSelected
+            ? battleSelectedImage
+            : battleNormalImage;
+        } else if (category === "PERFORMANCE") {
+          markerImage = isSelected
+            ? performanceSelectedImage
+            : performanceNormalImage;
+        } else {
+          markerImage = defaultEventImage;
+        }
+      }
+
+      const marker = new kakao.maps.Marker({
+        position,
+        map: mapInstance,
+        title: item.name || item.title || "",
+        image: markerImage,
+        zIndex: isSelected ? 10 : 1,
+      });
+
+      kakao.maps.event.addListener(marker, "click", () => {
+        if (mode === "academy") {
+          onSelect?.(item);
+        } else {
+          onSelectEvent?.(item);
+        }
+      });
+
+      markersRef.current.push(marker);
+      bounds.extend(position);
+    });
+
+    // 최초 데이터가 들어왔을 때 지도 범위 조정
+    if (
+      markersRef.current.length > 0 &&
+      !initialBoundsSet.current
+    ) {
+      mapInstance.panTo(bounds, 80);
+      initialBoundsSet.current = true;
+    }
+  }, [
+    mapInstance,
+    academies,
+    events,
+    mode,
+    onSelect,
+    onSelectEvent,
+    selectedAcademyId,
+    selectedEventId,
+  ]);
 
   
-  // 모든 좌표가 화면에 들어오도록 부드럽게 확대/축소 및 이동
-  mapInstance.panTo(bounds, 100);
+  
 
-}, [mapInstance, fitBoundsTrigger, academies, userLocation]);
-
-  // 선택된 학원으로 이동
+  // 검색 버튼을 눌렀을 때 현재 모드의 항목 전체 표시
   useEffect(() => {
-    if (!mapInstance || !selectedAcademyId) return;
+    if (!mapInstance || !window.kakao) return;
+    if (lastFitTrigger.current === fitBoundsTrigger) return;
 
-    const academy = academies.find(
-      (item) => item.id === selectedAcademyId
+    lastFitTrigger.current = fitBoundsTrigger;
+
+    const kakao = window.kakao;
+
+    const activeItems =
+      mode === "academy" ? academies : events;
+
+    const positions = [];
+
+    // 내 주변 이벤트 검색이면 사용자 위치 포함
+    if (
+      mode === "event" &&
+      isEventNearbySearchActive &&
+      userLocation
+    ) {
+      positions.push({
+        lat: Number(userLocation.latitude),
+        lng: Number(userLocation.longitude),
+      });
+    }
+
+    // 현재 표시 중인 항목 좌표 추가
+    activeItems.forEach((item) => {
+      const lat = Number(item.latitude);
+      const lng = Number(item.longitude);
+
+      if (
+        item.latitude == null ||
+        item.longitude == null ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng)
+      ) {
+        return;
+      }
+
+      positions.push({ lat, lng });
+    });
+
+    if (positions.length === 0) return;
+
+    // 전체 좌표 범위 계산
+    const minLat = Math.min(...positions.map(p => p.lat));
+    const maxLat = Math.max(...positions.map(p => p.lat));
+    const minLng = Math.min(...positions.map(p => p.lng));
+    const maxLng = Math.max(...positions.map(p => p.lng));
+
+    // 중심 좌표
+    const center = new kakao.maps.LatLng(
+      (minLat + maxLat) / 2,
+      (minLng + maxLng) / 2
     );
 
-    if (!academy) return;
+    // 범위에 맞는 목표 확대 수준 계산
+    const latDiff = maxLat - minLat;
+    const lngDiff = maxLng - minLng;
 
-    const lat = Number(academy.latitude);
-    const lng = Number(academy.longitude);
+    const maxDiff = Math.max(latDiff, lngDiff);
 
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    let targetLevel;
+
+    if (maxDiff > 0.15) targetLevel = 8;
+    else if (maxDiff > 0.08) targetLevel = 7;
+    else if (maxDiff > 0.04) targetLevel = 6;
+    else if (maxDiff > 0.015) targetLevel = 5;
+    else if (maxDiff > 0.005) targetLevel = 4;
+    else targetLevel = 3;
+    // 마커 주변에 여유 공간을 확보하도록 한 단계 더 축소
+targetLevel = Math.min(targetLevel + 1, 14);
+
+    // 현재 지도 확대 수준과 목표 확대 수준 비교
+    const currentLevel = mapInstance.getLevel();
+
+    // 확대 수준이 다를 때만 변경
+    if (currentLevel !== targetLevel) {
+      mapInstance.setLevel(targetLevel, {
+        animate: true,
+      });
+    }
+
+    // 마커 클릭과 동일한 이동 애니메이션
+    mapInstance.panTo(center);
+
+  }, [
+    mapInstance,
+    fitBoundsTrigger,
+    mode,
+    academies,
+    events,
+    userLocation,
+    isEventNearbySearchActive,
+  ]);
+
+
+
+
+  // 선택된 학원 또는 이벤트로 이동
+  useEffect(() => {
+    if (!mapInstance || !window.kakao) return;
+
+    const activeItems =
+      mode === "academy" ? academies : events;
+
+    const activeSelectedId =
+      mode === "academy"
+        ? selectedAcademyId
+        : selectedEventId;
+
+    if (activeSelectedId == null) return;
+
+    const selectedItem = activeItems.find(
+      (item) => String(item.id) === String(activeSelectedId)
+    );
+
+    if (!selectedItem) return;
+
+    if (
+      selectedItem.latitude == null ||
+      selectedItem.longitude == null
+    ) {
       return;
     }
 
-    const position = new window.kakao.maps.LatLng(lat, lng);
+    const position = new window.kakao.maps.LatLng(
+      Number(selectedItem.latitude),
+      Number(selectedItem.longitude)
+    );
 
     mapInstance.panTo(position);
-  }, [mapInstance, selectedAcademyId, academies]);
+  }, [
+    mapInstance,
+    mode,
+    academies,
+    events,
+    selectedAcademyId,
+    selectedEventId,
+  ]);
 
   // 사이드바 크기 변경 시 지도 재계산
   useEffect(() => {
@@ -366,6 +484,52 @@ useEffect(() => {
         ref={mapElement}
         className="kakao-map"
       />
+      {/* 주변 검색 거리 설정 */}
+<div
+  className="map-radius-control"
+  onMouseDown={(e) => e.stopPropagation()}
+  onTouchStart={(e) => e.stopPropagation()}
+>
+  {isRadiusPanelOpen && (
+    <div className="map-radius-panel">
+      <div className="map-radius-header">
+        <span>주변 검색 거리</span>
+        <strong>{nearbyRadius}km</strong>
+      </div>
+
+      <input
+        type="range"
+        min="1"
+        max="20"
+        step="1"
+        value={nearbyRadius}
+        onChange={(e) =>
+          onNearbyRadiusChange?.(Number(e.target.value))
+        }
+        className="map-radius-slider"
+      />
+
+      <div className="map-radius-range">
+        <span>1km</span>
+        <span>20km</span>
+      </div>
+    </div>
+  )}
+
+  <button
+    type="button"
+    className={`map-radius-button ${
+      isRadiusPanelOpen ? "active" : ""
+    }`}
+    onClick={() =>
+      setIsRadiusPanelOpen((prev) => !prev)
+    }
+    aria-label="주변 검색 거리 설정"
+    aria-expanded={isRadiusPanelOpen}
+  >
+    <span>⌖</span>
+  </button>
+</div>
     </div>
   );
 }
