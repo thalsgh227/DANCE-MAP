@@ -226,6 +226,7 @@
   font-weight: 600;
 }
 
+
 /* 상세 정보 */
 .detail-section {
   padding: 18px;
@@ -2822,4 +2823,75 @@
 .genre-management-item input {
   flex: 1;
   min-width: 0;
+}
+
+/* 학원 / 배틀 / 공연 카드 내부 왼쪽 정렬 */
+.academy-card,
+.battle-card,
+.event-card {
+  text-align: left !important;
+}
+
+/* 카드 제목 */
+.academy-card h4,
+.battle-card h4,
+.event-card h4 {
+  text-align: left !important;
+}
+
+/* 카드 주소 및 설명 */
+.academy-card .academy-address,
+.battle-card p,
+.event-card p {
+  text-align: left !important;
+}
+
+/* 장르 태그 */
+.academy-card .genre-tags,
+.battle-card .genre-tags,
+.event-card .genre-tags {
+  justify-content: flex-start !important;
+}
+
+.academy-genres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.academy-genres .genre-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.academy-genres {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.academy-genres .genre-tag,
+.academy-genres .genre-more {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.genre-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eeeeee;
+  color: #666666;
+  font-size: 11px;
+  font-weight: 700;
 }

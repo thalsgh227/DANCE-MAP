@@ -1801,19 +1801,40 @@ const handleDeleteEvent = async (event) => {
                         </p>
 
                         <div className="academy-genres">
-  {[...new Set(
-    (academy.classes || []).map(
-      (danceClass) => danceClass.genre
-    )
-  )].map((genre) => (
-    <span
-      key={`${academy.id}-${genre}`}
-      className="genre-tag"
-    >
-      {formatGenre(genre)}
-    </span>
-  ))}
-</div>
+                          {(() => {
+                            const genreCounts = {};
+
+                            (academy.classes || []).forEach((danceClass) => {
+                              const genre = danceClass.genre;
+                              if (!genre) return;
+
+                              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+                            });
+
+                            const sortedGenres = Object.entries(genreCounts)
+                              .sort((a, b) => b[1] - a[1])
+                              .map(([genre]) => genre);
+
+                            return (
+                              <>
+                                {sortedGenres.slice(0, 4).map((genre) => (
+                                  <span
+                                    key={`${academy.id}-${genre}`}
+                                    className="genre-tag"
+                                  >
+                                    {formatGenre(genre)}
+                                  </span>
+                                ))}
+
+                                {sortedGenres.length > 4 && (
+                                  <span className="genre-more">
+                                    +{sortedGenres.length - 4}
+                                  </span>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
                       </button>
                     ))}
                   </div>
