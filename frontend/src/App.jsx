@@ -105,8 +105,8 @@ const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // 모바일 패널 높이 (화면 높이 대비 %)
-  const [listPanelHeight, setListPanelHeight] = useState(45);
-  const [detailPanelHeight, setDetailPanelHeight] = useState(65);
+  const [listPanelHeight, setListPanelHeight] = useState(37);
+  const [detailPanelHeight, setDetailPanelHeight] = useState(37);
 
   // 현재 드래그 중인 패널 정보
   const panelDragRef = useRef(null);
@@ -1286,28 +1286,26 @@ const handleDeleteEvent = async (event) => {
           }
         >
           <span />
-          <span className="mobile-sheet-handle-text">
-  {mobilePanelState === "expanded"
-    ? "목록 접기"
-    : mapMode === "academy"
-      ? "학원 목록 보기"
-      : "이벤트 목록 보기"}
-</span>
+          
         </button>
       </div>
         
         <div className="sidebar-content">
   <header className="sidebar-header">
     <div className="sidebar-header-top">
-      <div>
-        <div className="logo">DANCE MAP</div>
-        <p>Find Your Dance Life</p>
+      <div className="header-title-area">
+        <div className="header-title-row">
+          <div className="logo">DANCE MAP</div>
+          <p className="header-subtitle">Find Your Dance Life</p>
+        </div>
+
         <span className="data-update-date">
-  {lastUpdated
-    ? `DATA UPDATED · ${lastUpdated}`
-    : "DATA UPDATED"}
-</span>
+          {lastUpdated
+            ? `DATA UPDATED · ${lastUpdated}`
+            : "DATA UPDATED"}
+        </span>
       </div>
+
 
       <button
         type="button"
@@ -1801,19 +1799,40 @@ const handleDeleteEvent = async (event) => {
                         </p>
 
                         <div className="academy-genres">
-  {[...new Set(
-    (academy.classes || []).map(
-      (danceClass) => danceClass.genre
-    )
-  )].map((genre) => (
-    <span
-      key={`${academy.id}-${genre}`}
-      className="genre-tag"
-    >
-      {formatGenre(genre)}
-    </span>
-  ))}
-</div>
+                          {(() => {
+                            const genreCounts = {};
+
+                            (academy.classes || []).forEach((danceClass) => {
+                              const genre = danceClass.genre;
+                              if (!genre) return;
+
+                              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+                            });
+
+                            const sortedGenres = Object.entries(genreCounts)
+                              .sort((a, b) => b[1] - a[1])
+                              .map(([genre]) => genre);
+
+                            return (
+                              <>
+                                {sortedGenres.slice(0, 4).map((genre) => (
+                                  <span
+                                    key={`${academy.id}-${genre}`}
+                                    className="genre-tag"
+                                  >
+                                    {formatGenre(genre)}
+                                  </span>
+                                ))}
+
+                                {sortedGenres.length > 4 && (
+                                  <span className="genre-more">
+                                    +{sortedGenres.length - 4}
+                                  </span>
+                                )}
+                              </>
+                            );
+                          })()}
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -1973,15 +1992,7 @@ const handleDeleteEvent = async (event) => {
                           {event.address}
                         </p>
 
-                       <div className="academy-genres"
-  style={{
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "6px",
-    width: "100%",
-  }}
->
+                       <div className="academy-genres event-genres">
   <span className="genre-tag">
     {event.category === "BATTLE"
       ? "BATTLE"

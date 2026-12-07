@@ -63,6 +63,9 @@ class AdminLoginRequest(BaseModel):
 class GenreCreate(BaseModel):
     name: str = Field(min_length=1, max_length=50)
 
+class GenreUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+
 
 # 배틀·공연 등록 및 수정 요청 형식
 class EventCreate(BaseModel):
@@ -279,6 +282,88 @@ def create_genre(
         raise HTTPException(
             status_code=500,
             detail="장르 추가 중 오류가 발생했습니다."
+        )
+
+@app.put("/genres/{genre_id}")
+def update_genre(
+    genre_id: int,
+    genre_data: GenreUpdate,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    name = genre_data.name.strip()
+
+    if not name:
+        raise HTTPException(
+            status_code=400,
+            detail="장르 이름을 입력해 주세요."
+        )
+
+    genre = db.query(Genre).filter(
+        Genre.id == genre_id
+    ).first()
+
+    if genre is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 장르를 찾을 수 없습니다."
+        )
+
+    existing = (
+        db.query(Genre)
+        .filter(
+            func.lower(Genre.name) == name.lower(),
+            Genre.id != genre_id
+        )
+        .first()
+    )
+
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="이미 등록된 장르입니다."
+        )
+
+    try:
+        old_name = genre.name
+
+        # 장르 이름 변경
+        genre.name = name
+
+        # 해당 장르를 사용하는 수업과 이벤트도 변경
+        db.query(DanceClass).filter(
+            DanceClass.genre == old_name
+        ).update(
+            {DanceClass.genre: name},
+            synchronize_session=False
+        )
+
+        db.query(Event).filter(
+            Event.genre == old_name
+        ).update(
+            {Event.genre: name},
+            synchronize_session=False
+        )
+
+        update_last_updated(db)
+        db.commit()
+        db.refresh(genre)
+
+        return {
+            "message": "장르 이름이 수정되었습니다.",
+            "genre": {
+                "id": genre.id,
+                "name": genre.name,
+            }
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("장르 수정 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="장르 수정 중 오류가 발생했습니다."
         )
 
 # 학원 전체 조회

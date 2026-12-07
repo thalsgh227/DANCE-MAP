@@ -226,6 +226,7 @@
   font-weight: 600;
 }
 
+
 /* 상세 정보 */
 .detail-section {
   padding: 18px;
@@ -2790,4 +2791,211 @@
   white-space: pre-wrap;
   overflow-wrap: break-word;
   line-height: 1.7;
+}
+
+.genre-management-list {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.genre-management-list h4 {
+  margin: 0 0 12px;
+}
+
+.genre-management-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.genre-management-item:last-child {
+  border-bottom: none;
+}
+
+.genre-management-item span {
+  flex: 1;
+}
+
+.genre-management-item input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 학원 / 배틀 / 공연 카드 내부 왼쪽 정렬 */
+.academy-card,
+.battle-card,
+.event-card {
+  text-align: left !important;
+}
+
+/* 카드 제목 */
+.academy-card h4,
+.battle-card h4,
+.event-card h4 {
+  text-align: left !important;
+}
+
+/* 카드 주소 및 설명 */
+.academy-card .academy-address,
+.battle-card p,
+.event-card p {
+  text-align: left !important;
+}
+
+/* 장르 태그 */
+.academy-card .genre-tags,
+.battle-card .genre-tags,
+.event-card .genre-tags {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 5px;
+}
+
+.academy-genres {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.academy-genres .genre-tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.academy-genres {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.academy-genres .genre-tag,
+.academy-genres .genre-more {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.genre-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eeeeee;
+  color: #666666;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .sidebar-header-top {
+    display: block !important;
+  }
+
+  .header-title-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    width: 100%;
+  }
+
+  .sidebar-header .logo {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  .header-subtitle {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .data-update-date {
+    display: block;
+    margin-top: 3px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-header {
+    position: static !important;
+    padding: 0px 5px 7px !important;
+    margin: 0 !important;
+    transform: translateY(-6px) !important;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  .sidebar-header-top {
+    margin: 0 !important;
+  }
+
+  .header-subtitle {
+    display: none !important;
+  }
+
+  .header-title-area {
+    gap: 1px;
+  }
+
+  .sidebar-header .logo {
+    font-size: 25px;
+    margin: 0 !important;
+  }
+
+  .data-update-date {
+    display: block;
+    font-size: 8px !important;
+    margin: 2px 0 0 !important;
+  }
+}
+
+.event-genres {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+/* 지역 태그와 장르 태그 사이 간격 축소 */
+.academy-address {
+  margin-bottom: 4px !important;
+}
+
+.academy-genres {
+  margin-top: 0 !important;
+}
+
+/* 장르 태그와 날짜 사이 */
+.event-genres {
+  margin-bottom: 4px !important;
+}
+
+/* BATTLE / PERFORMANCE 태그 파란색 */
+.event-genres .genre-tag:first-child {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
 }

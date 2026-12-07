@@ -60,6 +60,10 @@ function AdminPanel({
   const [addingGenre, setAddingGenre] = useState(false);
   const [loadingGenres, setLoadingGenres] = useState(true);
 
+  const [editingGenreId, setEditingGenreId] = useState(null);
+const [editingGenreName, setEditingGenreName] = useState("");
+const [savingGenre, setSavingGenre] = useState(false);
+
 useEffect(() => {
   const fetchGenres = async () => {
     try {
@@ -125,6 +129,66 @@ const handleAddGenre = async (classIndex) => {
     setMessageType("error");
   } finally {
     setAddingGenre(false);
+  }
+};
+
+const handleUpdateGenre = async (genreId) => {
+  const name = editingGenreName.trim();
+
+  if (!name) {
+    setMessage("장르 이름을 입력해 주세요.");
+    setMessageType("error");
+    return;
+  }
+
+  try {
+    setSavingGenre(true);
+    setMessage("");
+
+    const response = await fetch(`${API_URL}/genres/${genreId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({ name }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "장르 수정에 실패했습니다.");
+    }
+
+    const updatedName = data.genre.name;
+
+    setGenres((prev) =>
+      prev.map((genre) =>
+        genre.id === genreId
+          ? { ...genre, name: updatedName }
+          : genre
+      )
+    );
+
+    // 현재 작성 중인 수업에도 변경된 이름 반영
+    setClasses((prev) =>
+      prev.map((item) =>
+        item.genre === genres.find((g) => g.id === genreId)?.name
+          ? { ...item, genre: updatedName }
+          : item
+      )
+    );
+
+    setEditingGenreId(null);
+    setEditingGenreName("");
+    setMessage("장르 이름이 수정되었습니다.");
+    setMessageType("success");
+
+  } catch (error) {
+    setMessage(error.message);
+    setMessageType("error");
+  } finally {
+    setSavingGenre(false);
   }
 };
 
@@ -417,6 +481,64 @@ const handleAddGenre = async (classIndex) => {
             </button>
           </div>
 
+          <div className="genre-management-list">
+  <h4>등록된 장르 관리</h4>
+
+  {genres.map((genre) => (
+    <div
+      key={genre.id}
+      className="genre-management-item"
+    >
+      {editingGenreId === genre.id ? (
+        <>
+          <input
+            type="text"
+            value={editingGenreName}
+            maxLength={50}
+            onChange={(e) =>
+              setEditingGenreName(e.target.value)
+            }
+          />
+
+          <button
+            type="button"
+            className="add-class-button"
+            disabled={savingGenre}
+            onClick={() => handleUpdateGenre(genre.id)}
+          >
+            {savingGenre ? "저장 중..." : "저장"}
+          </button>
+
+          <button
+            type="button"
+            className="remove-class-button"
+            onClick={() => {
+              setEditingGenreId(null);
+              setEditingGenreName("");
+            }}
+          >
+            취소
+          </button>
+        </>
+      ) : (
+        <>
+          <span>{genre.name}</span>
+
+          <button
+            type="button"
+            className="add-class-button"
+            onClick={() => {
+              setEditingGenreId(genre.id);
+              setEditingGenreName(genre.name);
+            }}
+          >
+            수정
+          </button>
+        </>
+      )}
+    </div>
+  ))}
+</div>
           {classes.length === 0 && (
             <p className="admin-no-classes">
               등록할 수업이 없습니다. 수업 추가 버튼으로 추가할 수 있습니다.

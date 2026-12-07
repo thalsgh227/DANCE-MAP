@@ -27,6 +27,7 @@ function MapView({
   const userOverlayRef = useRef(null);
   const initialBoundsSet = useRef(false);
   const lastFitTrigger = useRef(0);
+  const previousPanelOffsetRef = useRef(0);
 
 const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
 
@@ -48,6 +49,70 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
       east: northEast.getLng(),
     });
   };
+
+
+  // 하단 패널이 지도 영역을 가리는 높이 계산
+  const getMobilePanelOverlap = () => {
+    if (window.innerWidth > 768 || !mapElement.current) {
+      return 0;
+    }
+
+    const mapRect = mapElement.current.getBoundingClientRect();
+
+    const hasSelection =
+      selectedAcademyId != null || selectedEventId != null;
+
+    const panel = document.querySelector(
+      hasSelection ? ".detail-panel.visible" : ".sidebar"
+    );
+
+    if (!panel) return 0;
+
+    const panelRect = panel.getBoundingClientRect();
+
+    const overlapTop = Math.max(mapRect.top, panelRect.top);
+    const overlapBottom = Math.min(mapRect.bottom, panelRect.bottom);
+
+    return Math.max(0, overlapBottom - overlapTop);
+  };
+
+  // 하단 패널을 제외한 영역의 중심으로 지도 이동
+  const centerMapOn = (position) => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const overlap = getMobilePanelOverlap();
+
+    previousPanelOffsetRef.current = overlap / 2;
+
+    map.setCenter(position);
+
+    if (overlap > 0) {
+      map.panBy(0, -overlap / 2);
+    }
+  };
+
+ 
+  // 하단 패널을 제외한 영역에 모든 마커 표시
+  const fitBoundsToVisibleArea = (bounds) => {
+    const map = mapRef.current;
+
+    if (!map || !window.kakao || !mapElement.current) return;
+
+    const overlap = getMobilePanelOverlap();
+
+    // 위, 오른쪽, 아래, 왼쪽 순서로 여백 설정
+    map.setBounds(
+      bounds,
+      30,
+      30,
+      overlap + 30,
+      30
+    );
+
+    previousPanelOffsetRef.current = overlap / 2;
+  };
+
 
   // 지도 초기화
   useEffect(() => {
@@ -165,6 +230,54 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
       overlay.setMap(null);
     };
   }, [mapInstance, userLocation]);
+
+// 모바일 하단 패널 높이 변경 감지
+    useEffect(() => {
+      if (!mapInstance) return;
+
+      const updateMapOffset = () => {
+      const nextOffset = getMobilePanelOverlap() / 2;
+
+      const delta =
+        nextOffset - previousPanelOffsetRef.current;
+
+      if (Math.abs(delta) > 1) {
+        mapInstance.panBy(0, -delta);
+      }
+
+      previousPanelOffsetRef.current = nextOffset;
+    };
+
+  const hasSelection =
+    selectedAcademyId != null || selectedEventId != null;
+
+  const panel = document.querySelector(
+    hasSelection ? ".detail-panel.visible" : ".sidebar"
+  );
+
+  const observer = panel
+    ? new ResizeObserver(updateMapOffset)
+    : null;
+
+  if (panel) {
+    observer.observe(panel);
+  }
+
+  window.addEventListener("resize", updateMapOffset);
+
+  const frame = requestAnimationFrame(updateMapOffset);
+
+  return () => {
+    cancelAnimationFrame(frame);
+    observer?.disconnect();
+    window.removeEventListener("resize", updateMapOffset);
+  };
+}, [
+  mapInstance,
+  selectedAcademyId,
+  selectedEventId,
+  mode,
+]);
 
   // 학원 / 이벤트 마커 업데이트
   useEffect(() => {
@@ -292,12 +405,12 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
       bounds.extend(position);
     });
 
-    // 최초 데이터가 들어왔을 때 지도 범위 조정
+    // 최초 데이터가 들어왔을 때 모든 마커 표시
     if (
       markersRef.current.length > 0 &&
       !initialBoundsSet.current
     ) {
-      mapInstance.panTo(bounds, 80);
+      fitBoundsToVisibleArea(bounds);
       initialBoundsSet.current = true;
     }
   }, [
@@ -314,6 +427,7 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
   
   
 
+  
   // 검색 버튼을 눌렀을 때 현재 모드의 항목 전체 표시
   useEffect(() => {
     if (!mapInstance || !window.kakao) return;
@@ -326,7 +440,8 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
     const activeItems =
       mode === "academy" ? academies : events;
 
-    const positions = [];
+    const bounds = new kakao.maps.LatLngBounds();
+    let hasPosition = false;
 
     // 내 주변 이벤트 검색이면 사용자 위치 포함
     if (
@@ -334,10 +449,13 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
       isEventNearbySearchActive &&
       userLocation
     ) {
-      positions.push({
-        lat: Number(userLocation.latitude),
-        lng: Number(userLocation.longitude),
-      });
+      const position = new kakao.maps.LatLng(
+        Number(userLocation.latitude),
+        Number(userLocation.longitude)
+      );
+
+      bounds.extend(position);
+      hasPosition = true;
     }
 
     // 현재 표시 중인 항목 좌표 추가
@@ -354,53 +472,13 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
         return;
       }
 
-      positions.push({ lat, lng });
+      bounds.extend(new kakao.maps.LatLng(lat, lng));
+      hasPosition = true;
     });
 
-    if (positions.length === 0) return;
+    if (!hasPosition) return;
 
-    // 전체 좌표 범위 계산
-    const minLat = Math.min(...positions.map(p => p.lat));
-    const maxLat = Math.max(...positions.map(p => p.lat));
-    const minLng = Math.min(...positions.map(p => p.lng));
-    const maxLng = Math.max(...positions.map(p => p.lng));
-
-    // 중심 좌표
-    const center = new kakao.maps.LatLng(
-      (minLat + maxLat) / 2,
-      (minLng + maxLng) / 2
-    );
-
-    // 범위에 맞는 목표 확대 수준 계산
-    const latDiff = maxLat - minLat;
-    const lngDiff = maxLng - minLng;
-
-    const maxDiff = Math.max(latDiff, lngDiff);
-
-    let targetLevel;
-
-    if (maxDiff > 0.15) targetLevel = 8;
-    else if (maxDiff > 0.08) targetLevel = 7;
-    else if (maxDiff > 0.04) targetLevel = 6;
-    else if (maxDiff > 0.015) targetLevel = 5;
-    else if (maxDiff > 0.005) targetLevel = 4;
-    else targetLevel = 3;
-    // 마커 주변에 여유 공간을 확보하도록 한 단계 더 축소
-targetLevel = Math.min(targetLevel + 1, 14);
-
-    // 현재 지도 확대 수준과 목표 확대 수준 비교
-    const currentLevel = mapInstance.getLevel();
-
-    // 확대 수준이 다를 때만 변경
-    if (currentLevel !== targetLevel) {
-      mapInstance.setLevel(targetLevel, {
-        animate: true,
-      });
-    }
-
-    // 마커 클릭과 동일한 이동 애니메이션
-    mapInstance.panTo(center);
-
+    fitBoundsToVisibleArea(bounds);
   }, [
     mapInstance,
     fitBoundsTrigger,
@@ -414,47 +492,66 @@ targetLevel = Math.min(targetLevel + 1, 14);
 
 
 
-  // 선택된 학원 또는 이벤트로 이동
-  useEffect(() => {
-    if (!mapInstance || !window.kakao) return;
+  // 선택된 학원 또는 이벤트가 변경될 때만 이동
+const previousSelectionRef = useRef({
+  mode: null,
+  id: null,
+});
 
-    const activeItems =
-      mode === "academy" ? academies : events;
+useEffect(() => {
+  if (!mapInstance || !window.kakao) return;
 
-    const activeSelectedId =
-      mode === "academy"
-        ? selectedAcademyId
-        : selectedEventId;
+  const activeSelectedId =
+    mode === "academy"
+      ? selectedAcademyId
+      : selectedEventId;
 
-    if (activeSelectedId == null) return;
+  const previous = previousSelectionRef.current;
 
-    const selectedItem = activeItems.find(
-      (item) => String(item.id) === String(activeSelectedId)
-    );
+  // 실제 선택 항목이 변경되지 않았다면 이동하지 않음
+  if (
+    previous.mode === mode &&
+    String(previous.id) === String(activeSelectedId)
+  ) {
+    return;
+  }
 
-    if (!selectedItem) return;
-
-    if (
-      selectedItem.latitude == null ||
-      selectedItem.longitude == null
-    ) {
-      return;
-    }
-
-    const position = new window.kakao.maps.LatLng(
-      Number(selectedItem.latitude),
-      Number(selectedItem.longitude)
-    );
-
-    mapInstance.panTo(position);
-  }, [
-    mapInstance,
+  previousSelectionRef.current = {
     mode,
-    academies,
-    events,
-    selectedAcademyId,
-    selectedEventId,
-  ]);
+    id: activeSelectedId,
+  };
+
+  if (activeSelectedId == null) return;
+
+  const activeItems =
+    mode === "academy" ? academies : events;
+
+  const selectedItem = activeItems.find(
+    (item) => String(item.id) === String(activeSelectedId)
+  );
+
+  if (
+    !selectedItem ||
+    selectedItem.latitude == null ||
+    selectedItem.longitude == null
+  ) {
+    return;
+  }
+
+  const position = new window.kakao.maps.LatLng(
+    Number(selectedItem.latitude),
+    Number(selectedItem.longitude)
+  );
+
+  centerMapOn(position);
+}, [
+  mapInstance,
+  mode,
+  selectedAcademyId,
+  selectedEventId,
+  academies,
+  events,
+]);
 
   // 사이드바 크기 변경 시 지도 재계산
   useEffect(() => {
