@@ -1293,15 +1293,19 @@ const handleDeleteEvent = async (event) => {
         <div className="sidebar-content">
   <header className="sidebar-header">
     <div className="sidebar-header-top">
-      <div>
-        <div className="logo">DANCE MAP</div>
-        <p>Find Your Dance Life</p>
+      <div className="header-title-area">
+        <div className="header-title-row">
+          <div className="logo">DANCE MAP</div>
+          <p className="header-subtitle">Find Your Dance Life</p>
+        </div>
+
         <span className="data-update-date">
-  {lastUpdated
-    ? `DATA UPDATED · ${lastUpdated}`
-    : "DATA UPDATED"}
-</span>
+          {lastUpdated
+            ? `DATA UPDATED · ${lastUpdated}`
+            : "DATA UPDATED"}
+        </span>
       </div>
+
 
       <button
         type="button"
@@ -1988,15 +1992,7 @@ const handleDeleteEvent = async (event) => {
                           {event.address}
                         </p>
 
-                       <div className="academy-genres"
-  style={{
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "6px",
-    width: "100%",
-  }}
->
+                       <div className="academy-genres event-genres">
   <span className="genre-tag">
     {event.category === "BATTLE"
       ? "BATTLE"

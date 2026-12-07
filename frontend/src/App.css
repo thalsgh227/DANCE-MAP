@@ -2850,7 +2850,12 @@
 .academy-card .genre-tags,
 .battle-card .genre-tags,
 .event-card .genre-tags {
+  display: flex !important;
   justify-content: flex-start !important;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 5px;
 }
 
 .academy-genres {
@@ -2894,4 +2899,103 @@
   color: #666666;
   font-size: 11px;
   font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .sidebar-header-top {
+    display: block !important;
+  }
+
+  .header-title-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    width: 100%;
+  }
+
+  .sidebar-header .logo {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  .header-subtitle {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .data-update-date {
+    display: block;
+    margin-top: 3px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-header {
+    position: static !important;
+    padding: 0px 5px 7px !important;
+    margin: 0 !important;
+    transform: translateY(-6px) !important;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  .sidebar-header-top {
+    margin: 0 !important;
+  }
+
+  .header-subtitle {
+    display: none !important;
+  }
+
+  .header-title-area {
+    gap: 1px;
+  }
+
+  .sidebar-header .logo {
+    font-size: 25px;
+    margin: 0 !important;
+  }
+
+  .data-update-date {
+    display: block;
+    font-size: 8px !important;
+    margin: 2px 0 0 !important;
+  }
+}
+
+.event-genres {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+/* 지역 태그와 장르 태그 사이 간격 축소 */
+.academy-address {
+  margin-bottom: 4px !important;
+}
+
+.academy-genres {
+  margin-top: 0 !important;
+}
+
+/* 장르 태그와 날짜 사이 */
+.event-genres {
+  margin-bottom: 4px !important;
+}
+
+/* BATTLE / PERFORMANCE 태그 파란색 */
+.event-genres .genre-tag:first-child {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
 }
