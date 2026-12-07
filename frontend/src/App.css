@@ -2791,3 +2791,35 @@
   overflow-wrap: break-word;
   line-height: 1.7;
 }
+
+.genre-management-list {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.genre-management-list h4 {
+  margin: 0 0 12px;
+}
+
+.genre-management-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.genre-management-item:last-child {
+  border-bottom: none;
+}
+
+.genre-management-item span {
+  flex: 1;
+}
+
+.genre-management-item input {
+  flex: 1;
+  min-width: 0;
+}
