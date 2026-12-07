@@ -105,8 +105,8 @@ const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // 모바일 패널 높이 (화면 높이 대비 %)
-  const [listPanelHeight, setListPanelHeight] = useState(45);
-  const [detailPanelHeight, setDetailPanelHeight] = useState(65);
+  const [listPanelHeight, setListPanelHeight] = useState(37);
+  const [detailPanelHeight, setDetailPanelHeight] = useState(37);
 
   // 현재 드래그 중인 패널 정보
   const panelDragRef = useRef(null);
@@ -1286,13 +1286,7 @@ const handleDeleteEvent = async (event) => {
           }
         >
           <span />
-          <span className="mobile-sheet-handle-text">
-  {mobilePanelState === "expanded"
-    ? "목록 접기"
-    : mapMode === "academy"
-      ? "학원 목록 보기"
-      : "이벤트 목록 보기"}
-</span>
+          
         </button>
       </div>
         
