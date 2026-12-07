@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # database.py와 같은 폴더의 .env 파일을 명시적으로 로드
@@ -41,3 +41,15 @@ def get_db():
         yield db
     finally:
         db.close()
+
+def update_database_schema():
+    with engine.begin() as conn:
+        conn.execute(text("""
+            ALTER TABLE classes
+            ADD COLUMN IF NOT EXISTS class_name VARCHAR(100)
+        """))
+
+        conn.execute(text("""
+            ALTER TABLE classes
+            ADD COLUMN IF NOT EXISTS teacher_name VARCHAR(50)
+        """))

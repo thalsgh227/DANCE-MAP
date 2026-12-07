@@ -124,6 +124,8 @@ const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
   // 선택된 학원
   const [selectedAcademy, setSelectedAcademy] = useState(null);
 
+  const [selectedClassDay, setSelectedClassDay] = useState("");
+
   // 지도 영역 검색
   const [mapBounds, setMapBounds] = useState(null);
   const [isAreaSearchActive, setIsAreaSearchActive] = useState(false);
@@ -670,9 +672,10 @@ const handlePanelDragEnd = () => {
 
   // 학원 선택
   const handleSelectAcademy = useCallback((academy) => {
-    setSelectedAcademy(academy);
-    setMobilePanelState("detail");
-  }, []);
+  setSelectedAcademy(academy);
+  setSelectedClassDay("");
+  setMobilePanelState("detail");
+}, []);
 
   // 이벤트 선택
 const handleSelectEvent = useCallback((event) => {
@@ -2101,76 +2104,134 @@ const handleDeleteEvent = async (event) => {
               </div>
 
               {/* 수업 정보 */}
-              <section className="detail-class-section">
-                <div className="detail-class-heading">
-                  <h3>수업 정보</h3>
-                  <span>
-                    {selectedAcademy.classes?.length || 0}개
-                  </span>
-                </div>
-
-                {!selectedAcademy.classes?.length ? (
-                  <p className="detail-empty">
-                    등록된 수업 정보가 없습니다.
-                  </p>
-                ) : (
-                  <div className="detail-class-list">
-                    {selectedAcademy.classes.map(
-                      (danceClass, index) => {
-                        const dayLabel =
-                          danceClass.day_of_week == null
-                            ? "미정"
-                            : DAYS.find(
-                                (day) =>
-                                  day.value ===
-                                  String(danceClass.day_of_week)
-                              )?.label || "미정";
-
-                        return (
-                          <article
-                            className="detail-class-card"
-                            key={`${selectedAcademy.id}-${index}`}
-                          >
-                            <div className="detail-class-card-top">
-                              <strong>{formatGenre(danceClass.genre)}</strong>
-                              <span>
-                                {danceClass.level || "난이도 미정"}
-                              </span>
-                            </div>
-
-                            <div className="detail-class-meta">
-                              <div>
-                                <span>요일</span>
-                                <p>{dayLabel}</p>
-                              </div>
-
-                              <div>
-                                <span>시간</span>
-                                <p>
-                                  {danceClass.start_time || "미정"}
-                                  {" ~ "}
-                                  {danceClass.end_time || "미정"}
-                                </p>
-                              </div>
-
-                              <div>
-                                <span>수강료</span>
-                                <p className="detail-class-price">
-                                  {danceClass.price == null
-                                    ? "문의"
-                                    : `${Number(
-                                        danceClass.price
-                                      ).toLocaleString()}원`}
-                                </p>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      }
-                    )}
+                <section className="detail-class-section">
+                  <div className="detail-class-heading">
+                    <h3>수업 정보</h3>
+                    <span>
+                      {selectedAcademy.classes?.length || 0}개
+                    </span>
                   </div>
-                )}
-              </section>
+
+                  {!selectedAcademy.classes?.length ? (
+                    <p className="detail-empty">
+                      등록된 수업 정보가 없습니다.
+                    </p>
+                  ) : (
+                    <>
+                      <div className="detail-class-day-filter">
+                        {[
+                          { value: "", label: "전체" },
+                          { value: "0", label: "일" },
+                          { value: "1", label: "월" },
+                          { value: "2", label: "화" },
+                          { value: "3", label: "수" },
+                          { value: "4", label: "목" },
+                          { value: "5", label: "금" },
+                          { value: "6", label: "토" },
+                        ].map((day) => (
+                          <button
+                            key={day.value}
+                            type="button"
+                            className={
+                              selectedClassDay === day.value ? "active" : ""
+                            }
+                            onClick={() => setSelectedClassDay(day.value)}
+                          >
+                            {day.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="detail-class-list">
+                        {selectedAcademy.classes
+                          .filter((danceClass) =>
+                            selectedClassDay === "" ||
+                            String(danceClass.day_of_week) === selectedClassDay
+                          )
+                          .map((danceClass, index) => {
+                            const dayLabel =
+                              danceClass.day_of_week == null
+                                ? "미정"
+                                : DAYS.find(
+                                    (day) =>
+                                      day.value === String(danceClass.day_of_week)
+                                  )?.label || "미정";
+
+                            return (
+                              <article
+                                className="detail-class-card"
+                                key={`${selectedAcademy.id}-${danceClass.id || index}`}
+                              >
+                                <div className="detail-class-card-top">
+                                  <div className="detail-class-left">
+                                    <strong className="detail-class-genre">
+                                      {formatGenre(danceClass.genre)}
+                                    </strong>
+
+                                    <div className="detail-class-title-area">
+                                      {danceClass.class_name && (
+                                        <strong className="detail-class-name">
+                                          {danceClass.class_name}
+                                        </strong>
+                                      )}
+
+                                      {danceClass.teacher_name && (
+                                        <span className="detail-class-teacher">
+                                          {danceClass.teacher_name}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {danceClass.level && (
+                                    <span className="detail-class-level">
+                                      {danceClass.level}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="detail-class-meta">
+                                  <div>
+                                    <span>요일</span>
+                                    <p>{dayLabel}</p>
+                                  </div>
+
+                                  <div>
+                                    <span>시간</span>
+                                    <p>
+                                      {danceClass.start_time || "미정"}
+                                      {" ~ "}
+                                      {danceClass.end_time || "미정"}
+                                    </p>
+                                  </div>
+
+                                  <div>
+                                    <span>수강료</span>
+                                    <p className="detail-class-price">
+                                      {danceClass.price == null
+                                        ? "문의"
+                                        : `${Number(
+                                            danceClass.price
+                                          ).toLocaleString()}원`}
+                                    </p>
+                                  </div>
+                                </div>
+                              </article>
+                            );
+                          })}
+
+                        {selectedAcademy.classes.filter(
+                          (danceClass) =>
+                            selectedClassDay === "" ||
+                            String(danceClass.day_of_week) === selectedClassDay
+                        ).length === 0 && (
+                          <p className="detail-empty">
+                            해당 요일에 등록된 수업이 없습니다.
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </section>
             </div>
             </>
           )}

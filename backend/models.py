@@ -41,6 +41,10 @@ class DanceClass(Base):
     )
 
     genre = Column(String(50), nullable=False)
+    # 수업 이름 및 선생님 이름
+    class_name = Column(String(100), nullable=True)
+    teacher_name = Column(String(50), nullable=True)
+
     level = Column(String(30), nullable=False)
     day_of_week = Column(SmallInteger)
     start_time = Column(Time)
