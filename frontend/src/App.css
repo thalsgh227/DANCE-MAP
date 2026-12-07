@@ -2999,3 +2999,170 @@
   color: #ffffff !important;
   border-color: #2563eb !important;
 }
+
+/* =========================================
+   수업 카드 - 장르 / 선생님 / 수업 이름
+========================================= */
+
+.detail-class-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 장르 */
+.detail-class-card-top .detail-class-genre {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555555;
+}
+
+/* 오른쪽 정보 영역 */
+.detail-class-title-area {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+/* 선생님 이름 */
+.detail-class-teacher {
+  color: #999999;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* 수업 이름 */
+.detail-class-title-area .detail-class-name {
+  color: #222222;
+  font-size: 13px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+/* 난이도 */
+.detail-class-title-area > span:last-child {
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #f3f3f3;
+  color: #666666;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* 모바일에서 정보가 넘치지 않도록 */
+@media (max-width: 768px) {
+  .detail-class-card-top {
+    gap: 7px;
+  }
+
+  .detail-class-title-area {
+    gap: 5px;
+  }
+
+  .detail-class-title-area .detail-class-name {
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   수업 요일 필터
+========================================= */
+
+.detail-class-day-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 15px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.detail-class-day-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.detail-class-day-filter button {
+  flex: 0 0 auto;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #777777;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.detail-class-day-filter button:hover {
+  border-color: #999999;
+  color: #222222;
+}
+
+.detail-class-day-filter button.active {
+  border-color: #222222;
+  background: #222222;
+  color: #ffffff;
+}
+
+/* 관리자 수업 이름 및 선생님 입력 */
+.admin-class-card .admin-field input {
+  box-sizing: border-box;
+}
+
+.detail-class-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-class-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.detail-class-genre {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.detail-class-title-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail-class-name {
+  color: #222;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.detail-class-title-area .detail-class-teacher {
+  color: #999 !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+
+.detail-class-level {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+

@@ -7,6 +7,8 @@ const API_URL =
 
 const createEmptyClass = () => ({
   genre: "",
+  class_name: "",
+  teacher_name: "",
   level: "초급",
   day_of_week: "",
   start_time: "",
@@ -36,6 +38,8 @@ function AdminPanel({
     if (initialAcademy?.classes?.length) {
       return initialAcademy.classes.map((item) => ({
         genre: item.genre || "",
+        class_name: item.class_name || "",
+        teacher_name: item.teacher_name || "",
         level: item.level || "초급",
         day_of_week:
           item.day_of_week == null
@@ -296,6 +300,8 @@ const handleUpdateGenre = async (genreId) => {
 
       classes: classes.map((item) => ({
         genre: item.genre.trim(),
+        class_name: item.class_name.trim() || null,
+        teacher_name: item.teacher_name.trim() || null,
         level: item.level,
         day_of_week:
           item.day_of_week === ""
@@ -605,6 +611,32 @@ const handleUpdateGenre = async (genreId) => {
                     {addingGenre ? "추가 중..." : "+ 장르 추가"}
                     </button>
                 </div>
+                </div>
+                  
+                <div className="admin-field">
+                  <label>수업 이름</label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    placeholder="BASIC KRUMP"
+                    value={item.class_name}
+                    onChange={(e) =>
+                      updateClass(index, "class_name", e.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="admin-field">
+                  <label>선생님 이름</label>
+                  <input
+                    type="text"
+                    maxLength={50}
+                    placeholder="예: 홍길동"
+                    value={item.teacher_name}
+                    onChange={(e) =>
+                      updateClass(index, "teacher_name", e.target.value)
+                    }
+                  />
                 </div>
 
               <div className="admin-field">

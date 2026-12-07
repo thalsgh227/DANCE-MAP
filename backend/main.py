@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from database import get_db, engine, Base
+from database import get_db, engine, Base, update_database_schema
 from models import Academy, DanceClass, Genre, Event, DataMetadata
 
 from auth import (
@@ -23,6 +23,7 @@ from auth import (
 app = FastAPI(title="DANCE MAP API")
 
 Base.metadata.create_all(bind=engine)
+update_database_schema()
 
 
 # CORS 설정
@@ -38,6 +39,8 @@ app.add_middleware(
 # 수업 등록 및 수정 요청 형식
 class DanceClassCreate(BaseModel):
     genre: str = Field(min_length=1, max_length=50)
+    class_name: Optional[str] = Field(default=None, max_length=100)
+    teacher_name: Optional[str] = Field(default=None, max_length=50)
     level: Literal["초급", "중급", "고급", "전체"]
     day_of_week: Optional[int] = Field(default=None, ge=0, le=6)
     start_time: Optional[time] = None
@@ -90,6 +93,8 @@ def academy_to_dict(academy, classes):
         "id": academy.id,
         "name": academy.name,
         "address": academy.address,
+
+        
         "latitude": float(academy.latitude),
         "longitude": float(academy.longitude),
         "phone": academy.phone,
@@ -100,6 +105,8 @@ def academy_to_dict(academy, classes):
             {
                 "id": c.id,
                 "genre": c.genre,
+                "class_name": c.class_name,
+                "teacher_name": c.teacher_name,
                 "level": c.level,
                 "day_of_week": c.day_of_week,
                 "start_time": (
@@ -406,6 +413,8 @@ def create_academy(
             new_class = DanceClass(
                 academy_id=new_academy.id,
                 genre=class_data.genre,
+                class_name=class_data.class_name,
+                teacher_name=class_data.teacher_name,
                 level=class_data.level,
                 day_of_week=class_data.day_of_week,
                 start_time=class_data.start_time,
@@ -482,6 +491,8 @@ def update_academy(
             new_class = DanceClass(
                 academy_id=academy_id,
                 genre=class_data.genre,
+                class_name=class_data.class_name,
+                teacher_name=class_data.teacher_name,
                 level=class_data.level,
                 day_of_week=class_data.day_of_week,
                 start_time=class_data.start_time,
