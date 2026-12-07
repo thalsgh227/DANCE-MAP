@@ -3166,3 +3166,44 @@
   margin-left: auto;
 }
 
+/* 모바일 검색바 */
+.mobile-search-form {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 54px;
+  padding: 0 12px;
+  gap: 0px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+}
+
+/* DANCE MAP 로고 */
+.mobile-search-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* 검색 입력창 */
+.mobile-search-form input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+/* 필터 버튼 */
+.mobile-search-form .mobile-filter-icon {
+  flex-shrink: 0;
+  margin: 0;
+}

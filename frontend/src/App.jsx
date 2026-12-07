@@ -2344,84 +2344,83 @@ const handleDeleteEvent = async (event) => {
       )}
         
       {/* 모바일 전용 검색 컨트롤 */}
-      {!isAdminMode && (
-        <div className="mobile-map-search">
-  <form
-    onSubmit={(event) => {
-      event.preventDefault();
+{!isAdminMode && (
+  <div className="mobile-map-search">
+    <form
+      className="mobile-search-form"
+      onSubmit={(event) => {
+        event.preventDefault();
 
-      const input = event.currentTarget.querySelector("input");
-      input?.blur();
-    }}
-    style={{
-      display: "flex",
-      alignItems: "center",
-      width: "100%",
-      position: "relative",
-    }}
-  >
-    <input
-  type="search"
-  enterKeyHint="search"
-  placeholder={
-    mapMode === "academy"
-      ? "학원명 또는 주소 검색"
-      : "이벤트명, 장르 또는 장소 검색"
-  }
-  value={mapMode === "academy" ? keyword : eventKeyword}
-  onChange={(event) =>
-    mapMode === "academy"
-      ? setKeyword(event.target.value)
-      : setEventKeyword(event.target.value)
-  }
-  onKeyUp={(event) => {
-    if (event.key === "Enter") {
-      event.currentTarget.blur();
-    }
-  }}
-  onKeyDown={(event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
+        const input = event.currentTarget.querySelector("input");
+        input?.blur();
 
-    const input = event.currentTarget;
-
-    input.blur();
-
-    // 키보드가 닫힌 후 화면 위치 복구
-    requestAnimationFrame(() => {
-      window.scrollTo(0, 0);
-    });
-  }
-}}
-/>
-
-    <button
-      type="button"
-      className="mobile-filter-icon"
-      onClick={() => setIsMobileFilterOpen(true)}
-      aria-label="상세 검색 조건 열기"
-      title="상세 검색 조건"
+        requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+        });
+      }}
     >
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <circle cx="9" cy="6" r="2" fill="white" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <circle cx="15" cy="12" r="2" fill="white" />
-              <line x1="4" y1="18" x2="20" y2="18" />
-              <circle cx="11" cy="18" r="2" fill="white" />
-            </svg>
-          </button>
-  </form>
-</div>
-      )}
+      {/* DANCE MAP 아이콘 */}
+      <img
+        src="/dance-map-favicon-large.png"
+        alt="DANCE MAP"
+        className="mobile-search-logo"
+      />
+
+      {/* 검색 입력 */}
+      <input
+        type="search"
+        enterKeyHint="search"
+        placeholder={
+          mapMode === "academy"
+            ? "학원명 또는 주소 검색"
+            : "이벤트명, 장르 또는 장소 검색"
+        }
+        value={mapMode === "academy" ? keyword : eventKeyword}
+        onChange={(event) =>
+          mapMode === "academy"
+            ? setKeyword(event.target.value)
+            : setEventKeyword(event.target.value)
+        }
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+
+            requestAnimationFrame(() => {
+              window.scrollTo(0, 0);
+            });
+          }
+        }}
+      />
+
+      {/* 상세 검색 필터 버튼 */}
+      <button
+        type="button"
+        className="mobile-filter-icon"
+        onClick={() => setIsMobileFilterOpen(true)}
+        aria-label="상세 검색 조건 열기"
+        title="상세 검색 조건"
+      >
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        >
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <circle cx="9" cy="6" r="2" fill="white" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <circle cx="15" cy="12" r="2" fill="white" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+          <circle cx="11" cy="18" r="2" fill="white" />
+        </svg>
+      </button>
+    </form>
+  </div>
+)}
 
       
       {/* 모바일 상세 검색 조건 패널 */}
