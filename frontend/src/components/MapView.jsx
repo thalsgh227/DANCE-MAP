@@ -414,47 +414,66 @@ targetLevel = Math.min(targetLevel + 1, 14);
 
 
 
-  // 선택된 학원 또는 이벤트로 이동
-  useEffect(() => {
-    if (!mapInstance || !window.kakao) return;
+  // 선택된 학원 또는 이벤트가 변경될 때만 이동
+const previousSelectionRef = useRef({
+  mode: null,
+  id: null,
+});
 
-    const activeItems =
-      mode === "academy" ? academies : events;
+useEffect(() => {
+  if (!mapInstance || !window.kakao) return;
 
-    const activeSelectedId =
-      mode === "academy"
-        ? selectedAcademyId
-        : selectedEventId;
+  const activeSelectedId =
+    mode === "academy"
+      ? selectedAcademyId
+      : selectedEventId;
 
-    if (activeSelectedId == null) return;
+  const previous = previousSelectionRef.current;
 
-    const selectedItem = activeItems.find(
-      (item) => String(item.id) === String(activeSelectedId)
-    );
+  // 실제 선택 항목이 변경되지 않았다면 이동하지 않음
+  if (
+    previous.mode === mode &&
+    String(previous.id) === String(activeSelectedId)
+  ) {
+    return;
+  }
 
-    if (!selectedItem) return;
-
-    if (
-      selectedItem.latitude == null ||
-      selectedItem.longitude == null
-    ) {
-      return;
-    }
-
-    const position = new window.kakao.maps.LatLng(
-      Number(selectedItem.latitude),
-      Number(selectedItem.longitude)
-    );
-
-    mapInstance.panTo(position);
-  }, [
-    mapInstance,
+  previousSelectionRef.current = {
     mode,
-    academies,
-    events,
-    selectedAcademyId,
-    selectedEventId,
-  ]);
+    id: activeSelectedId,
+  };
+
+  if (activeSelectedId == null) return;
+
+  const activeItems =
+    mode === "academy" ? academies : events;
+
+  const selectedItem = activeItems.find(
+    (item) => String(item.id) === String(activeSelectedId)
+  );
+
+  if (
+    !selectedItem ||
+    selectedItem.latitude == null ||
+    selectedItem.longitude == null
+  ) {
+    return;
+  }
+
+  const position = new window.kakao.maps.LatLng(
+    Number(selectedItem.latitude),
+    Number(selectedItem.longitude)
+  );
+
+  mapInstance.panTo(position);
+}, [
+  mapInstance,
+  mode,
+  selectedAcademyId,
+  selectedEventId,
+  academies,
+  events,
+]);
 
   // 사이드바 크기 변경 시 지도 재계산
   useEffect(() => {
