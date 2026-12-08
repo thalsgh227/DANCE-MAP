@@ -2764,7 +2764,7 @@
     right: 16px;
     bottom: calc(
       var(--mobile-panel-height, 45dvh)
-      + 16px
+      + 8px
       + env(safe-area-inset-bottom, 0px)
     );
   }
