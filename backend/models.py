@@ -65,7 +65,7 @@ class Event(Base):
 
     id = Column(BigInteger, primary_key=True, index=True)
 
-    # BATTLE 또는 PERFORMANCE
+    # BATTLE, PERFORMANCE, ETC
     category = Column(String(20), nullable=False)
 
     # 스트릿댄스 장르
@@ -83,6 +83,9 @@ class Event(Base):
     event_date = Column(Date, nullable=False)
     start_time = Column(Time)
     end_time = Column(Time)
+
+    #참가 링크
+    registration_url = Column(Text, nullable=True)
 
     # 상세 설명
     description = Column(Text)

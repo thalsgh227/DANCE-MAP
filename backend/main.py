@@ -7,7 +7,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, or_, and_, text
 
 from database import get_db, engine, Base, update_database_schema
 from models import Academy, DanceClass, Genre, Event, DataMetadata
@@ -22,14 +22,22 @@ from auth import (
 
 app = FastAPI(title="DANCE MAP API")
 
+def add_missing_columns():
+    with engine.begin() as conn:
+        conn.execute(text("""
+            ALTER TABLE events
+            ADD COLUMN IF NOT EXISTS registration_url TEXT;
+        """))
+
 Base.metadata.create_all(bind=engine)
 update_database_schema()
+add_missing_columns()
 
 
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://192.168.0.25:5173", "https://dance-map-taupe.vercel.app",  "https://dance-kouv2uhxn-dance-map.vercel.app"],
+    allow_origins=["https://localhost:5173","https://172.30.91.29:5173", "https://dance-map-taupe.vercel.app",  "https://dance-kouv2uhxn-dance-map.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,7 +80,7 @@ class GenreUpdate(BaseModel):
 
 # 배틀·공연 등록 및 수정 요청 형식
 class EventCreate(BaseModel):
-    category: Literal["BATTLE", "PERFORMANCE"]
+    category: Literal["BATTLE", "PERFORMANCE", "ETC"]
     genre: str = Field(min_length=1, max_length=50)
     title: str = Field(min_length=1, max_length=150)
 
@@ -83,6 +91,8 @@ class EventCreate(BaseModel):
     event_date: date
     start_time: Optional[time] = None
     end_time: Optional[time] = None
+
+    registration_url: Optional[str] = None
 
     description: Optional[str] = None
 
@@ -169,6 +179,7 @@ def event_to_dict(event):
             event.end_time.strftime("%H:%M")
             if event.end_time else None
         ),
+        "registration_url": event.registration_url,
         "description": event.description,
     }
 
@@ -564,11 +575,45 @@ def delete_academy(
 # 이벤트 전체 조회
 @app.get("/events")
 def get_events(
-    category: Optional[Literal["BATTLE", "PERFORMANCE"]] = None,
+    category: Optional[Literal["BATTLE", "PERFORMANCE", "ETC"]] = None,
     genre: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
+    now = datetime.now()
+    today = now.date()
+    current_time = now.time()
+
     query = db.query(Event)
+
+    # 종료되지 않은 이벤트만 조회
+    query = query.filter(
+        or_(
+            # 미래 날짜의 이벤트
+            Event.event_date > today,
+
+            # 오늘 개최되는 이벤트 중 아직 종료되지 않은 이벤트
+            and_(
+                Event.event_date == today,
+                or_(
+                    # 종료 시간이 있으면 종료 시간 기준
+                    Event.end_time > current_time,
+
+                    # 종료 시간이 없으면 시작 시간 기준
+                    and_(
+                        Event.end_time.is_(None),
+                        Event.start_time > current_time,
+                    ),
+
+                    # 시작 시간과 종료 시간이 모두 없으면
+                    # 당일 자정까지 표시
+                    and_(
+                        Event.end_time.is_(None),
+                        Event.start_time.is_(None),
+                    ),
+                ),
+            ),
+        )
+    )
 
     if category:
         query = query.filter(Event.category == category)
@@ -584,6 +629,19 @@ def get_events(
 
     return [event_to_dict(event) for event in events]
 
+# 관리자 이벤트 전체 조회
+@app.get("/admin/events")
+def get_all_events(
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    events = (
+        db.query(Event)
+        .order_by(Event.event_date.desc(), Event.start_time.desc())
+        .all()
+    )
+
+    return [event_to_dict(event) for event in events]
 
 # 이벤트 등록
 @app.post("/events")
@@ -603,6 +661,7 @@ def create_event(
             event_date=event_data.event_date,
             start_time=event_data.start_time,
             end_time=event_data.end_time,
+            registration_url=event_data.registration_url,
             description=event_data.description,
         )
 
@@ -657,6 +716,7 @@ def update_event(
         event.event_date = event_data.event_date
         event.start_time = event_data.start_time
         event.end_time = event_data.end_time
+        event.registration_url = event_data.registration_url
         event.description = event_data.description
 
         update_last_updated(db)

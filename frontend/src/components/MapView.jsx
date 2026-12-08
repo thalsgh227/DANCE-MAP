@@ -335,6 +335,7 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
 
     // 기타 이벤트 마커
     const defaultEventImage = createMarkerImage("#64748B");
+    const defaultEventSelectedImage = createMarkerImage("#FF7A00", true);
 
     // 기존 마커 삭제
     markersRef.current.forEach((marker) => {
@@ -381,7 +382,9 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
             ? performanceSelectedImage
             : performanceNormalImage;
         } else {
-          markerImage = defaultEventImage;
+          markerImage = isSelected
+            ? defaultEventSelectedImage
+            : defaultEventImage;
         }
       }
 

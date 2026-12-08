@@ -2764,7 +2764,7 @@
     right: 16px;
     bottom: calc(
       var(--mobile-panel-height, 45dvh)
-      + 16px
+      + 8px
       + env(safe-area-inset-bottom, 0px)
     );
   }
@@ -3206,4 +3206,31 @@
 .mobile-search-form .mobile-filter-icon {
   flex-shrink: 0;
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  /* 상세 검색 필터가 열리면 상세 정보 패널을 아래로 이동 */
+  .detail-panel.filter-open {
+    transform: translateY(100%) !important;
+    pointer-events: none;
+  }
+
+  /* 필터가 닫히면 상세 정보 패널 원위치 */
+  .detail-panel.visible:not(.filter-open) {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.link-text {
+  color: #4F8CFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link-text:hover {
+  color: #2868D8;
+  text-decoration: underline;
 }
