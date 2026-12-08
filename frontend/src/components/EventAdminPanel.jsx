@@ -237,7 +237,7 @@ const [loadingGenres, setLoadingGenres] = useState(true);
             {isEditMode ? "이벤트 정보 수정" : "이벤트 등록"}
           </h2>
           <p>
-            배틀 또는 공연 정보를 입력하세요.
+            배틀 또는 공연 및 기타 정보를 입력하세요.
           </p>
         </div>
 
@@ -265,6 +265,7 @@ const [loadingGenres, setLoadingGenres] = useState(true);
             >
               <option value="BATTLE">BATTLE</option>
               <option value="PERFORMANCE">PERFORMANCE</option>
+              <option value="ETC">ETC.</option>
             </select>
           </div>
 

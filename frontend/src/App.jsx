@@ -1410,7 +1410,7 @@ const handleDeleteEvent = async (event) => {
                       <div className="management-heading">
                         <div>
                           <h2>등록된 이벤트</h2>
-                          <p>배틀과 공연 정보를 수정하거나 삭제할 수 있습니다.</p>
+                          <p>배틀, 공연 및 기타 정보를 수정하거나 삭제할 수 있습니다.</p>
                         </div>
                         <span className="management-count">
                           {events.length}개
@@ -1449,7 +1449,11 @@ const handleDeleteEvent = async (event) => {
                                 <h3>{event.title}</h3>
                                 <p>{event.address}</p>
                                 <p>
-                                  {event.category === "BATTLE" ? "배틀" : "공연"}
+                                  {{
+                                    BATTLE: "배틀",
+                                    PERFORMANCE: "공연",
+                                    ETC: "기타",
+                                  }[event.category] || event.category}
                                   {" · "}
                                   {formatGenre(event.genre)}
                                 </p>
@@ -1846,7 +1850,7 @@ const handleDeleteEvent = async (event) => {
             <>
               {/* 이벤트 검색 */}
               <section className="search-section">
-                <h2>배틀·공연 찾기</h2>
+                <h2>이벤트 찾기</h2>
 
                 <input
                   className="search-input"
@@ -1885,6 +1889,7 @@ const handleDeleteEvent = async (event) => {
                     <option value="">전체 유형</option>
                     <option value="BATTLE">BATTLE</option>
                     <option value="PERFORMANCE">PERFORMANCE</option>
+                    <option value="ETC">ETC.</option>
                   </select>
                 </div>
 
@@ -1997,9 +2002,7 @@ const handleDeleteEvent = async (event) => {
 
                        <div className="academy-genres event-genres">
   <span className="genre-tag">
-    {event.category === "BATTLE"
-      ? "BATTLE"
-      : "PERFORMANCE"}
+    {event.category === "ETC" ? "ETC." : event.category}
   </span>
 
   <span className="genre-tag">
@@ -2253,9 +2256,9 @@ const handleDeleteEvent = async (event) => {
     <div className="detail-panel-header">
       <div>
         <span className="detail-eyebrow">
-          {selectedEvent.category === "BATTLE"
-            ? "BATTLE INFORMATION"
-            : "PERFORMANCE INFORMATION"}
+          {selectedEvent.category === "ETC"
+            ? "ETC. INFORMATION"
+            : `${selectedEvent.category} INFORMATION`}
         </span>
         <h2>{selectedEvent.title}</h2>
       </div>
@@ -2273,9 +2276,11 @@ const handleDeleteEvent = async (event) => {
       <div className="detail-info-row">
         <span>유형</span>
         <p>
-          {selectedEvent.category === "BATTLE"
-            ? "BATTLE"
-            : "PERFORMANCE"}
+          <p>
+            {selectedEvent.category === "ETC"
+              ? "ETC."
+              : selectedEvent.category}
+          </p>
         </p>
       </div>
 
@@ -2338,7 +2343,7 @@ const handleDeleteEvent = async (event) => {
             className={mapMode === "event" ? "active" : ""}
             onClick={() => handleChangeMapMode("event")}
           >
-            배틀·공연
+            이벤트
           </button>
         </div>
       )}
@@ -2532,6 +2537,7 @@ const handleDeleteEvent = async (event) => {
                       <option value="">전체 유형</option>
                       <option value="BATTLE">BATTLE</option>
                       <option value="PERFORMANCE">PERFORMANCE</option>
+                      <option value="ETC">ETC.</option>
                     </select>
                   </div>
 

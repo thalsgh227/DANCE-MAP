@@ -29,7 +29,7 @@ update_database_schema()
 # CORS 설정
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://192.168.0.25:5173", "https://dance-map-taupe.vercel.app",  "https://dance-kouv2uhxn-dance-map.vercel.app"],
+    allow_origins=["https://localhost:5173","https://172.30.91.29:5173", "https://dance-map-taupe.vercel.app",  "https://dance-kouv2uhxn-dance-map.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,7 +72,7 @@ class GenreUpdate(BaseModel):
 
 # 배틀·공연 등록 및 수정 요청 형식
 class EventCreate(BaseModel):
-    category: Literal["BATTLE", "PERFORMANCE"]
+    category: Literal["BATTLE", "PERFORMANCE", "ETC"]
     genre: str = Field(min_length=1, max_length=50)
     title: str = Field(min_length=1, max_length=150)
 
@@ -564,7 +564,7 @@ def delete_academy(
 # 이벤트 전체 조회
 @app.get("/events")
 def get_events(
-    category: Optional[Literal["BATTLE", "PERFORMANCE"]] = None,
+    category: Optional[Literal["BATTLE", "PERFORMANCE", "ETC"]] = None,
     genre: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
