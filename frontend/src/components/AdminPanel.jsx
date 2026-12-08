@@ -196,6 +196,51 @@ const handleUpdateGenre = async (genreId) => {
   }
 };
 
+const handleDeleteGenre = async (genre) => {
+  const confirmed = window.confirm(
+    `"${genre.name}" 장르를 삭제하시겠습니까?\n이 장르를 사용하는 수업이나 이벤트에 영향이 있을 수 있습니다.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setMessage("");
+
+    const response = await fetch(`${API_URL}/genres/${genre.id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${adminToken}`,
+      },
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.detail || "장르 삭제에 실패했습니다.");
+    }
+
+    setGenres((prev) =>
+      prev.filter((item) => item.id !== genre.id)
+    );
+
+    // 현재 작성 중인 수업에서 해당 장르 선택 해제
+    setClasses((prev) =>
+      prev.map((item) =>
+        item.genre === genre.name
+          ? { ...item, genre: "" }
+          : item
+      )
+    );
+
+    setMessage("장르가 삭제되었습니다.");
+    setMessageType("success");
+
+  } catch (error) {
+    setMessage(error.message);
+    setMessageType("error");
+  }
+};
+
   const updateAcademy = (field, value) => {
     setAcademy((prev) => ({
       ...prev,
@@ -530,16 +575,26 @@ const handleUpdateGenre = async (genreId) => {
         <>
           <span>{genre.name}</span>
 
-          <button
-            type="button"
-            className="add-class-button"
-            onClick={() => {
-              setEditingGenreId(genre.id);
-              setEditingGenreName(genre.name);
-            }}
-          >
-            수정
-          </button>
+          <div className="genre-management-actions">
+            <button
+              type="button"
+              className="add-class-button"
+              onClick={() => {
+                setEditingGenreId(genre.id);
+                setEditingGenreName(genre.name);
+              }}
+            >
+              수정
+            </button>
+
+            <button
+              type="button"
+              className="remove-class-button"
+              onClick={() => handleDeleteGenre(genre)}
+            >
+              삭제
+            </button>
+          </div>
         </>
       )}
     </div>

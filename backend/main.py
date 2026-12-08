@@ -384,6 +384,66 @@ def update_genre(
             detail="장르 수정 중 오류가 발생했습니다."
         )
 
+
+@app.delete("/genres/{genre_id}")
+def delete_genre(
+    genre_id: int,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    genre = (
+        db.query(Genre)
+        .filter(Genre.id == genre_id)
+        .first()
+    )
+
+    if genre is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 장르를 찾을 수 없습니다."
+        )
+
+    try:
+        deleted_name = genre.name
+
+        # 해당 장르를 사용하는 학원 수업의 장르 값 초기화
+        db.query(DanceClass).filter(
+            DanceClass.genre == deleted_name
+        ).update(
+            {DanceClass.genre: ""},
+            synchronize_session=False
+        )
+
+        # 해당 장르를 사용하는 이벤트의 장르 값 초기화
+        db.query(Event).filter(
+            Event.genre == deleted_name
+        ).update(
+            {Event.genre: ""},
+            synchronize_session=False
+        )
+
+        # 장르 목록에서 삭제
+        db.delete(genre)
+
+        update_last_updated(db)
+        db.commit()
+
+        return {
+            "message": "장르가 성공적으로 삭제되었습니다.",
+            "deleted_id": genre_id,
+            "deleted_name": deleted_name,
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("장르 삭제 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="장르 삭제 중 오류가 발생했습니다."
+        )
+
+
 # 학원 전체 조회
 @app.get("/academies")
 def get_academies(db: Session = Depends(get_db)):

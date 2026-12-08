@@ -3234,3 +3234,16 @@
   color: #2868D8;
   text-decoration: underline;
 }
+
+.genre-management-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.genre-management-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
