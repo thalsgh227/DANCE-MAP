@@ -7,7 +7,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_, and_
+from sqlalchemy import func, or_, and_, text
 
 from database import get_db, engine, Base, update_database_schema
 from models import Academy, DanceClass, Genre, Event, DataMetadata
@@ -22,8 +22,16 @@ from auth import (
 
 app = FastAPI(title="DANCE MAP API")
 
+def add_missing_columns():
+    with engine.begin() as conn:
+        conn.execute(text("""
+            ALTER TABLE events
+            ADD COLUMN IF NOT EXISTS registration_url TEXT;
+        """))
+
 Base.metadata.create_all(bind=engine)
 update_database_schema()
+add_missing_columns()
 
 
 # CORS 설정
@@ -83,6 +91,8 @@ class EventCreate(BaseModel):
     event_date: date
     start_time: Optional[time] = None
     end_time: Optional[time] = None
+
+    registration_url: Optional[str] = None
 
     description: Optional[str] = None
 
@@ -169,6 +179,7 @@ def event_to_dict(event):
             event.end_time.strftime("%H:%M")
             if event.end_time else None
         ),
+        "registration_url": event.registration_url,
         "description": event.description,
     }
 
@@ -650,6 +661,7 @@ def create_event(
             event_date=event_data.event_date,
             start_time=event_data.start_time,
             end_time=event_data.end_time,
+            registration_url=event_data.registration_url,
             description=event_data.description,
         )
 
@@ -704,6 +716,7 @@ def update_event(
         event.event_date = event_data.event_date
         event.start_time = event_data.start_time
         event.end_time = event_data.end_time
+        event.registration_url = event_data.registration_url
         event.description = event_data.description
 
         update_last_updated(db)

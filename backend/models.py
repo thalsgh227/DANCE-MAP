@@ -84,6 +84,9 @@ class Event(Base):
     start_time = Column(Time)
     end_time = Column(Time)
 
+    #참가 링크
+    registration_url = Column(Text, nullable=True)
+
     # 상세 설명
     description = Column(Text)
 

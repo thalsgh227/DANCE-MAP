@@ -25,6 +25,7 @@ function EventAdminPanel({
     start_time: initialEvent?.start_time?.slice(0, 5) || "",
     end_time: initialEvent?.end_time?.slice(0, 5) || "",
     description: initialEvent?.description || "",
+    registration_url: initialEvent?.registration_url || "",
   });
 
   const [genres, setGenres] = useState([]);
@@ -187,6 +188,7 @@ const [loadingGenres, setLoadingGenres] = useState(true);
       start_time: event.start_time || null,
       end_time: event.end_time || null,
       description: event.description.trim() || null,
+      registration_url: event.registration_url.trim() || null,
     };
 
     try {
@@ -431,6 +433,16 @@ const [loadingGenres, setLoadingGenres] = useState(true);
           <h3>상세 설명</h3>
 
           <div className="admin-field">
+            <label>참가 신청 링크</label>
+                <input
+                    type="url"
+                    placeholder="https://example.com"
+                    value={event.registration_url}
+                    onChange={(e) =>
+                    updateEvent("registration_url", e.target.value)
+                    }
+                />
+                <small>참가 신청 페이지 주소를 입력하세요. 입력하지 않아도 됩니다.</small>
             <label>설명</label>
             <textarea
               rows={5}

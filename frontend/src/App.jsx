@@ -2353,6 +2353,21 @@ const handleDeleteEvent = async (event) => {
             : ""}
         </p>
       </div>
+
+      {selectedEvent.registration_url && (
+  <div className="detail-info-row">
+    <span>참가 신청</span>
+    <a
+      href={selectedEvent.registration_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="link-text"
+      onClick={(e) => e.stopPropagation()}
+    >
+      참가 신청 페이지 바로가기 ↗
+    </a>
+  </div>
+)}
     </div>
 
     {selectedEvent.description && (
@@ -2681,7 +2696,7 @@ const handleDeleteEvent = async (event) => {
                   : "내 주변 학원 찾기"
                 : eventNearbyLoading
                   ? "위치 확인 중..."
-                  : "내 주변 배틀·공연 찾기"}
+                  : "내 주변 이벤트 찾기"}
             </button>
           </div>
 
@@ -2729,7 +2744,7 @@ const handleDeleteEvent = async (event) => {
       onClick={() => handleChangeMapMode("event")}
       aria-pressed={mapMode === "event"}
     >
-      <span>배틀·공연</span>
+      <span>이벤트</span>
     </button>
   </div>
 )}

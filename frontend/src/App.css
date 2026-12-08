@@ -3221,3 +3221,16 @@
     pointer-events: auto;
   }
 }
+
+.link-text {
+  color: #4F8CFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link-text:hover {
+  color: #2868D8;
+  text-decoration: underline;
+}
