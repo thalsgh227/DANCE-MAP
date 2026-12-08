@@ -3207,3 +3207,17 @@
   flex-shrink: 0;
   margin: 0;
 }
+
+@media (max-width: 768px) {
+  /* 상세 검색 필터가 열리면 상세 정보 패널을 아래로 이동 */
+  .detail-panel.filter-open {
+    transform: translateY(100%) !important;
+    pointer-events: none;
+  }
+
+  /* 필터가 닫히면 상세 정보 패널 원위치 */
+  .detail-panel.visible:not(.filter-open) {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}

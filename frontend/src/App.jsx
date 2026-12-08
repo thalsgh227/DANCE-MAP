@@ -2037,11 +2037,11 @@ const handleDeleteEvent = async (event) => {
         <aside
           className={`detail-panel ${
             selectedAcademy || selectedEvent ? "visible" : ""
-          }`}
+          } ${isMobileFilterOpen ? "filter-open" : ""}`}
           style={{
             left: `calc(${sidebarWidth}% + 7px)`,
             "--mobile-panel-height": `${detailPanelHeight}dvh`,
-                 }}
+          }}
         >
           {selectedAcademy && mapMode === "academy" && (
             <>
@@ -2402,7 +2402,11 @@ const handleDeleteEvent = async (event) => {
       <button
         type="button"
         className="mobile-filter-icon"
-        onClick={() => setIsMobileFilterOpen(true)}
+        onClick={() => {
+          setMobilePanelState("preview");
+          setDetailPanelHeight(37);
+          setIsMobileFilterOpen(true);
+        }}
         aria-label="상세 검색 조건 열기"
         title="상세 검색 조건"
       >
