@@ -71,6 +71,11 @@ const [events, setEvents] = useState([]);
 const [eventLoading, setEventLoading] = useState(true);
 const [eventError, setEventError] = useState("");
 
+// 관리자 이벤트 데이터 (종료된 이벤트 포함)
+const [adminEvents, setAdminEvents] = useState([]);
+const [adminEventLoading, setAdminEventLoading] = useState(false);
+const [adminEventError, setAdminEventError] = useState("");
+
 // 이벤트 검색 및 필터
 const [eventKeyword, setEventKeyword] = useState("");
 const [eventCategory, setEventCategory] = useState("");
@@ -249,6 +254,46 @@ useEffect(() => {
 
   fetchEvents();
 }, [refreshKey]);
+
+// 관리자 이벤트 데이터 가져오기 (종료된 이벤트 포함)
+useEffect(() => {
+  if (
+    !isAdminMode ||
+    !adminToken ||
+    adminEntity !== "event"
+  ) {
+    return;
+  }
+
+  const fetchAdminEvents = async () => {
+    try {
+      setAdminEventLoading(true);
+      setAdminEventError("");
+
+      const response = await fetch(`${API_URL}/admin/events`, {
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("관리자 이벤트 데이터를 불러오지 못했습니다.");
+      }
+
+      const data = await response.json();
+      setAdminEvents(data);
+    } catch (err) {
+      console.error("관리자 이벤트 조회 오류:", err);
+      setAdminEventError(
+        err.message || "서버 연결에 실패했습니다."
+      );
+    } finally {
+      setAdminEventLoading(false);
+    }
+  };
+
+  fetchAdminEvents();
+}, [isAdminMode, adminToken, adminEntity, refreshKey]);
 
 useEffect(() => {
   const fetchGenres = async () => {
@@ -1382,7 +1427,7 @@ const handleDeleteEvent = async (event) => {
                     <span>
                       {adminEntity === "academy"
                         ? academies.length
-                        : events.length}
+                        : adminEvents.length}
                     </span>
                   </button>
                 </div>
@@ -1413,7 +1458,7 @@ const handleDeleteEvent = async (event) => {
                           <p>배틀, 공연 및 기타 정보를 수정하거나 삭제할 수 있습니다.</p>
                         </div>
                         <span className="management-count">
-                          {events.length}개
+                          {adminEvents.length}개
                         </span>
                       </div>
 
@@ -1421,26 +1466,26 @@ const handleDeleteEvent = async (event) => {
                         <div className="admin-error">{deleteError}</div>
                       )}
 
-                      {eventLoading ? (
+                      {adminEventLoading ? (
                         <div className="empty-message">
                           이벤트 정보를 불러오는 중입니다.
                         </div>
-                      ) : eventError ? (
+                      ) : adminEventError ? (
                         <div className="error-message">
-                          {eventError}
+                          {adminEventError}
                           <button
                             onClick={() => setRefreshKey((prev) => prev + 1)}
                           >
                             다시 시도
                           </button>
                         </div>
-                      ) : events.length === 0 ? (
+                      ) : adminEvents.length === 0 ? (
                         <div className="empty-message">
                           아직 등록된 이벤트가 없습니다.
                         </div>
                       ) : (
                         <div className="management-list">
-                          {events.map((event) => (
+                          {adminEvents.map((event) => (
                             <article
                               className="management-card"
                               key={event.id}
