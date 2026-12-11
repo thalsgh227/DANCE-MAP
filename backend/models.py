@@ -10,7 +10,8 @@ from sqlalchemy import (
     Date,
     ForeignKey,
     DateTime,
-    func
+    func,
+    JSON,
 )
 
 from database import Base
@@ -59,6 +60,24 @@ class Genre(Base):
     created_at = Column(DateTime, server_default=func.now())
 
 
+class ShortTermClass(Base):
+    __tablename__ = "short_term_classes"
+
+    id = Column(BigInteger, primary_key=True, index=True)
+    title = Column(String(150), nullable=False)
+    genres = Column(JSON, nullable=False, default=list)
+
+    address = Column(Text, nullable=True)
+    latitude = Column(Numeric(10, 7), nullable=True)
+    longitude = Column(Numeric(10, 7), nullable=True)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
+    start_time = Column(Time, nullable=True)
+    end_time = Column(Time, nullable=True)
+    registration_url = Column(Text, nullable=True)
+    description = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, server_default=func.now())
 
 class Event(Base):
     __tablename__ = "events"

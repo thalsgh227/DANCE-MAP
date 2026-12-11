@@ -5,11 +5,15 @@ import { loadKakaoSDK } from "../utils/kakao";
 function MapView({
   academies = [],
   events = [],
+  shortTermClasses = [],
   mode = "academy",
+  academyContentType = "academy",
   onSelect,
   onSelectEvent,
+  onSelectShortTermClass,
   selectedAcademyId,
   selectedEventId,
+  selectedShortTermClassId,
   sidebarWidth,
   onBoundsChange,
   fitBoundsTrigger = 0,
@@ -60,7 +64,10 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
     const mapRect = mapElement.current.getBoundingClientRect();
 
     const hasSelection =
-      selectedAcademyId != null || selectedEventId != null;
+      selectedAcademyId != null ||
+      selectedEventId != null ||
+      selectedShortTermClassId != null;
+
 
     const panel = document.querySelector(
       hasSelection ? ".detail-panel.visible" : ".sidebar"
@@ -249,7 +256,9 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
     };
 
   const hasSelection =
-    selectedAcademyId != null || selectedEventId != null;
+    selectedAcademyId != null ||
+    selectedEventId != null ||
+    selectedShortTermClassId != null;
 
   const panel = document.querySelector(
     hasSelection ? ".detail-panel.visible" : ".sidebar"
@@ -277,6 +286,7 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
   selectedAcademyId,
   selectedEventId,
   mode,
+  selectedShortTermClassId,
 ]);
 
   // 학원 / 이벤트 마커 업데이트
@@ -286,13 +296,15 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
     const kakao = window.kakao;
     const bounds = new kakao.maps.LatLngBounds();
 
-    const activeItems =
-      mode === "academy" ? academies : events;
-
-    const activeSelectedId =
-      mode === "academy"
-        ? selectedAcademyId
-        : selectedEventId;
+   const activeItems =
+    mode === "academy"
+      ? academyContentType === "short-term"
+        ? shortTermClasses.map((item) => ({
+            ...item,
+            type: "short-term-class",
+          }))
+        : academies
+      : events;
 
     // 마커 이미지 생성 함수
     const createMarkerImage = (color, isSelected = false) => {
@@ -326,12 +338,16 @@ const [isRadiusPanelOpen, setIsRadiusPanelOpen] = useState(false);
     const academySelectedImage = createMarkerImage("#FF7A00", true);
 
     // 배틀 마커
-const battleNormalImage = createMarkerImage("#8B5CF6");
-const battleSelectedImage = createMarkerImage("#FF7A00", true);
+    const battleNormalImage = createMarkerImage("#8B5CF6");
+    const battleSelectedImage = createMarkerImage("#FF7A00", true);
 
-// 공연 마커
-const performanceNormalImage = createMarkerImage("#14B8A6");
-const performanceSelectedImage = createMarkerImage("#FF7A00", true);
+    //단기 클래스 마커
+    const shortTermNormalImage = createMarkerImage("#EC4899");
+    const shortTermSelectedImage = createMarkerImage("#FF7A00", true);
+
+    // 공연 마커
+    const performanceNormalImage = createMarkerImage("#14B8A6");
+    const performanceSelectedImage = createMarkerImage("#FF7A00", true);
 
     // 기타 이벤트 마커
     const defaultEventImage = createMarkerImage("#64748B");
@@ -361,15 +377,27 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
       const position = new kakao.maps.LatLng(lat, lng);
 
       const isSelected =
-        String(item.id) === String(activeSelectedId);
+        item.type === "short-term-class"
+          ? String(item.id) === String(selectedShortTermClassId)
+          : mode === "academy"
+            ? String(item.id) === String(selectedAcademyId)
+            : String(item.id) === String(selectedEventId);
 
       // 이벤트 유형에 따른 마커 이미지 선택
       let markerImage;
 
       if (mode === "academy") {
-        markerImage = isSelected
-          ? academySelectedImage
-          : academyNormalImage;
+        const isShortTermClass = item.type === "short-term-class";
+
+        if (isShortTermClass) {
+          markerImage = isSelected
+            ? shortTermSelectedImage
+            : shortTermNormalImage;
+        } else {
+          markerImage = isSelected
+            ? academySelectedImage
+            : academyNormalImage;
+        }
       } else {
         const category = String(item.category || "").toUpperCase();
 
@@ -398,7 +426,11 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
 
       kakao.maps.event.addListener(marker, "click", () => {
         if (mode === "academy") {
-          onSelect?.(item);
+          if (item.type === "short-term-class") {
+            onSelectShortTermClass?.(item);
+          } else {
+            onSelect?.(item);
+          }
         } else {
           onSelectEvent?.(item);
         }
@@ -421,10 +453,14 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
     academies,
     events,
     mode,
+    academyContentType,
     onSelect,
     onSelectEvent,
     selectedAcademyId,
     selectedEventId,
+    shortTermClasses,
+    selectedShortTermClassId,
+    onSelectShortTermClass,
   ]);
 
   
@@ -441,7 +477,14 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
     const kakao = window.kakao;
 
     const activeItems =
-      mode === "academy" ? academies : events;
+      mode === "academy"
+        ? academyContentType === "short-term"
+          ? shortTermClasses.map((item) => ({
+              ...item,
+              type: "short-term-class",
+            }))
+          : academies
+        : events;
 
     const bounds = new kakao.maps.LatLngBounds();
     let hasPosition = false;
@@ -486,34 +529,47 @@ const performanceSelectedImage = createMarkerImage("#FF7A00", true);
     mapInstance,
     fitBoundsTrigger,
     mode,
+    academyContentType,
     academies,
     events,
     userLocation,
     isEventNearbySearchActive,
+    selectedShortTermClassId,
+    shortTermClasses,
   ]);
 
-
-
-
-  // 선택된 학원 또는 이벤트가 변경될 때만 이동
+// 선택된 학원, 단기 클래스 또는 이벤트가 변경될 때만 이동
 const previousSelectionRef = useRef({
   mode: null,
+  type: null,
   id: null,
 });
 
 useEffect(() => {
   if (!mapInstance || !window.kakao) return;
 
+  const isShortTermSelected =
+    mode === "academy" && selectedShortTermClassId != null;
+
+  const selectionType =
+    mode === "event"
+      ? "event"
+      : isShortTermSelected
+        ? "short-term-class"
+        : "academy";
+
   const activeSelectedId =
-    mode === "academy"
-      ? selectedAcademyId
-      : selectedEventId;
+    selectionType === "event"
+      ? selectedEventId
+      : selectionType === "short-term-class"
+        ? selectedShortTermClassId
+        : selectedAcademyId;
 
   const previous = previousSelectionRef.current;
 
-  // 실제 선택 항목이 변경되지 않았다면 이동하지 않음
   if (
     previous.mode === mode &&
+    previous.type === selectionType &&
     String(previous.id) === String(activeSelectedId)
   ) {
     return;
@@ -521,13 +577,18 @@ useEffect(() => {
 
   previousSelectionRef.current = {
     mode,
+    type: selectionType,
     id: activeSelectedId,
   };
 
   if (activeSelectedId == null) return;
 
   const activeItems =
-    mode === "academy" ? academies : events;
+    selectionType === "short-term-class"
+      ? shortTermClasses
+      : selectionType === "academy"
+        ? academies
+        : events;
 
   const selectedItem = activeItems.find(
     (item) => String(item.id) === String(activeSelectedId)
@@ -552,7 +613,9 @@ useEffect(() => {
   mode,
   selectedAcademyId,
   selectedEventId,
+  selectedShortTermClassId,
   academies,
+  shortTermClasses,
   events,
 ]);
 
