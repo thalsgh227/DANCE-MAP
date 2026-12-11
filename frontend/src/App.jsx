@@ -2054,7 +2054,9 @@ const handleDeleteEvent = async (event) => {
             <>
               {/* 검색 영역 */}
               <section className="search-section">
-                <h2>댄스학원 찾기</h2>
+                <h2>{academyContentType === "short-term"
+                      ? "단기 클래스 찾기"
+                      : "댄스 학원 찾기"}</h2>
 
                 <input
                   className="search-input"
@@ -2307,7 +2309,7 @@ const handleDeleteEvent = async (event) => {
                   <>
                     <div className="section-heading academy-list-heading">
                       <div className="academy-list-title">
-                        <h3>단기 클래스</h3>
+                        <h3>단기 클래스 목록</h3>
                         <span className="academy-count">
                           {visibleShortTermClasses.length}개
                         </span>
@@ -3056,7 +3058,9 @@ const handleDeleteEvent = async (event) => {
         enterKeyHint="search"
         placeholder={
           mapMode === "academy"
-            ? "학원명 또는 주소 검색"
+            ? academyContentType === "short-term"
+              ? "단기 클래스 또는 주소 검색"
+              : "학원명 또는 주소 검색"
             : "행사명, 장르 또는 장소 검색"
         }
         value={mapMode === "academy" ? keyword : eventKeyword}

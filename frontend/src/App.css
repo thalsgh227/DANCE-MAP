@@ -1287,6 +1287,7 @@
   padding: 28px 24px;
   box-sizing: border-box;
   overflow-y: auto;
+  position: relative;
 }
 
 /* 헤더 */
@@ -1319,6 +1320,15 @@
 }
 
 .detail-close-button {
+  position: sticky;
+  top: 12px;
+  margin-left: auto;
+  margin-right: 12px;
+  margin-bottom: -40px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   width: 32px;
   height: 32px;
