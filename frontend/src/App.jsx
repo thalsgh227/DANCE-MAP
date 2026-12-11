@@ -1960,27 +1960,53 @@ const handleDeleteEvent = async (event) => {
               {/* 이벤트 목록 */}
               <section className="academy-section">
                 <div className="section-heading academy-list-heading">
-  <div className="academy-list-title">
-    <h3>이벤트 목록</h3>
-    <span className="academy-count">
-      {visibleEvents.length}개
-    </span>
-  </div>
+                  <div className="academy-list-title">
+                    <h3>이벤트 목록</h3>
+                    <span className="academy-count">
+                      {visibleEvents.length}개
+                    </span>
+                  </div>
+                </div>
 
-  <select
-    className="sort-select"
-    aria-label="이벤트 정렬 기준"
-    value={eventSortOrder}
-    onChange={handleEventSortChange}
-    disabled={eventSortLoading}
-  >
-    <option value="date-asc">날짜 빠른순</option>
-    <option value="date-desc">날짜 늦은순</option>
-    <option value="distance">거리순</option>
-    <option value="name-asc">이름순</option>
-    <option value="name-desc">이름 역순</option>
-  </select>
-</div>
+                <div className="event-list-toolbar">
+                  {/* 왼쪽: 이벤트 유형 필터 */}
+                  <div className="detail-class-day-filter">
+                    {[
+                      { value: "", label: "전체" },
+                      { value: "BATTLE", label: "BATTLE" },
+                      { value: "PERFORMANCE", label: "PERFORMANCE" },
+                      { value: "ETC", label: "ETC." },
+                    ].map((category) => (
+                      <button
+                        key={category.value || "ALL"}
+                        type="button"
+                        className={
+                          eventCategory === category.value ? "active" : ""
+                        }
+                        onClick={() => setEventCategory(category.value)}
+                      >
+                        {category.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* 오른쪽: 정렬 기준 */}
+                  <select
+                    className="sort-select"
+                    aria-label="이벤트 정렬 기준"
+                    value={eventSortOrder}
+                    onChange={handleEventSortChange}
+                    disabled={eventSortLoading}
+                  >
+                    <option value="date-asc">날짜 빠른순</option>
+                    <option value="date-desc">날짜 늦은순</option>
+                    <option value="distance">거리순</option>
+                    <option value="name-asc">이름순</option>
+                    <option value="name-desc">이름 역순</option>
+                  </select>
+                </div>
+
+
                 {(
   isEventAreaSearchActive ||
   isEventNearbySearchActive ||
