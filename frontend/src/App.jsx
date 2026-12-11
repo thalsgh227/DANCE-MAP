@@ -936,6 +936,7 @@ const handleSelectShortTermClass = useCallback((shortTermClass) => {
   setSelectedEvent(null);
   setSelectedShortTermClass(shortTermClass);
   setMobilePanelState("detail");
+  setDetailPanelHeight(38);
 }, []);
 
 // 행사 선택 해제
@@ -1569,15 +1570,16 @@ const handleDeleteEvent = async (event) => {
     }dvh`,
   }}
 >
-      {/* 왼쪽: 검색 및 학원 목록 */}
-      <aside
+            {/* 왼쪽: 검색 및 학원 목록 */}
+            <aside
         className={`sidebar ${
-  selectedAcademy || selectedEvent ? "detail-open" : ""
-} ${isMobileFilterOpen ? "filter-open" : ""}`}
-
- style={{
-  width: `${sidebarWidth}%`,
-}}
+          selectedAcademy || selectedEvent || selectedShortTermClass
+            ? "detail-open"
+            : ""
+        } ${isMobileFilterOpen ? "filter-open" : ""}`}
+        style={{
+          width: `${sidebarWidth}%`,
+        }}
       >
       <div
         className="mobile-sheet-handle"
