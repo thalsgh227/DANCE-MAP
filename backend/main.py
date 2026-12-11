@@ -5,12 +5,12 @@ from datetime import date, time, datetime, timezone
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_, and_, text
 
 from database import get_db, engine, Base, update_database_schema
-from models import Academy, DanceClass, Genre, Event, DataMetadata
+from models import Academy, DanceClass, Genre, Event, ShortTermClass, DataMetadata
 
 from auth import (
     authenticate_admin,
@@ -22,6 +22,7 @@ from auth import (
 
 app = FastAPI(title="DANCE MAP API")
 
+
 def add_missing_columns():
     with engine.begin() as conn:
         conn.execute(text("""
@@ -29,6 +30,59 @@ def add_missing_columns():
             ADD COLUMN IF NOT EXISTS registration_url TEXT;
         """))
 
+        conn.execute(text("""
+            ALTER TABLE short_term_classes
+            ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+        """))
+
+        conn.execute(text("""
+            ALTER TABLE short_term_classes
+            ADD COLUMN IF NOT EXISTS genres JSON;
+        """))
+
+        # 기존 genre 컬럼이 존재하는 경우에만 데이터 이전
+        conn.execute(text("""
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1
+                    FROM information_schema.columns
+                    WHERE table_schema = current_schema()
+                      AND table_name = 'short_term_classes'
+                      AND column_name = 'genre'
+                ) THEN
+                    EXECUTE '
+                        UPDATE short_term_classes
+                        SET genres = json_build_array(genre)
+                        WHERE genres IS NULL
+                          AND genre IS NOT NULL
+                          AND genre <> ''''
+                    ';
+                END IF;
+            END $$;
+        """))
+
+        conn.execute(text("""
+            UPDATE short_term_classes
+            SET genres = '[]'::json
+            WHERE genres IS NULL;
+        """))
+
+        conn.execute(text("""
+            ALTER TABLE short_term_classes
+            ALTER COLUMN genres SET DEFAULT '[]'::json;
+        """))
+
+        conn.execute(text("""
+            ALTER TABLE short_term_classes
+            ALTER COLUMN genres SET NOT NULL;
+        """))
+
+        conn.execute(text("""
+            ALTER TABLE short_term_classes
+            DROP COLUMN IF EXISTS genre;
+        """))
+        
 Base.metadata.create_all(bind=engine)
 update_database_schema()
 add_missing_columns()
@@ -97,6 +151,47 @@ class EventCreate(BaseModel):
     description: Optional[str] = None
 
 
+# 단기 클래스 등록 및 수정 요청 형식
+class ShortTermClassCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=150)
+    genres: List[str] = Field(min_length=1)
+
+    address: Optional[str] = None
+    latitude: Optional[Decimal] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[Decimal] = Field(default=None, ge=-180, le=180)
+
+    start_date: date
+    end_date: date
+
+    start_time: Optional[time] = None
+    end_time: Optional[time] = None
+
+    registration_url: Optional[str] = None
+    description: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_period_coordinates_and_genres(self):
+        if self.end_date < self.start_date:
+            raise ValueError("종료일은 시작일보다 빠를 수 없습니다.")
+
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("위도와 경도는 함께 입력하거나 모두 비워야 합니다.")
+
+        # 공백 제거 및 중복 장르 제거
+        self.genres = list(dict.fromkeys(
+            genre.strip()
+            for genre in self.genres
+            if genre.strip()
+        ))
+
+        if not self.genres:
+            raise ValueError("장르를 하나 이상 선택해야 합니다.")
+
+        if any(len(genre) > 50 for genre in self.genres):
+            raise ValueError("장르 이름은 50자 이하여야 합니다.")
+
+        return self
+    
 # 학원 정보 직렬화
 def academy_to_dict(academy, classes):
     return {
@@ -183,6 +278,56 @@ def event_to_dict(event):
         "description": event.description,
     }
 
+
+def short_term_class_to_dict(item: ShortTermClass):
+    return {
+        "id": item.id,
+        "title": item.title,
+        "genres": item.genres or [],
+
+        "address": item.address,
+        "latitude": (
+            float(item.latitude)
+            if item.latitude is not None
+            else None
+        ),
+        "longitude": (
+            float(item.longitude)
+            if item.longitude is not None
+            else None
+        ),
+
+        "start_date": (
+            item.start_date.isoformat()
+            if item.start_date is not None
+            else None
+        ),
+        "end_date": (
+            item.end_date.isoformat()
+            if item.end_date is not None
+            else None
+        ),
+
+        "start_time": (
+            item.start_time.strftime("%H:%M")
+            if item.start_time is not None
+            else None
+        ),
+        "end_time": (
+            item.end_time.strftime("%H:%M")
+            if item.end_time is not None
+            else None
+        ),
+
+        "registration_url": item.registration_url,
+        "description": item.description,
+
+        "created_at": (
+            item.created_at.isoformat()
+            if item.created_at is not None
+            else None
+        ),
+    }
 
 # 이벤트 조회 공통 함수
 def find_event(db: Session, event_id: int):
@@ -363,6 +508,15 @@ def update_genre(
             synchronize_session=False
         )
 
+        short_term_classes = db.query(ShortTermClass).all()
+
+        for item in short_term_classes:
+            if old_name in (item.genres or []):
+                item.genres = [
+                    name if genre == old_name else genre
+                    for genre in item.genres
+                ]
+
         update_last_updated(db)
         db.commit()
         db.refresh(genre)
@@ -421,6 +575,16 @@ def delete_genre(
             {Event.genre: ""},
             synchronize_session=False
         )
+
+        # 해당 장르를 사용하는 단기 클래스의 장르 값 초기화
+        short_term_classes = db.query(ShortTermClass).all()
+
+        for item in short_term_classes:
+            item.genres = [
+                genre
+                for genre in (item.genres or [])
+                if genre != deleted_name
+            ]
 
         # 장르 목록에서 삭제
         db.delete(genre)
@@ -703,6 +867,68 @@ def get_all_events(
 
     return [event_to_dict(event) for event in events]
 
+# 단기 클래스 전체 조회 (일반 사용자)
+@app.get("/short-term-classes")
+def get_short_term_classes(
+    genre: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    today = date.today()
+
+    query = db.query(ShortTermClass)
+
+    # 종료일이 오늘 이후인 클래스만 조회
+    query = query.filter(
+        ShortTermClass.end_date >= today
+    )
+
+    # 장르 필터
+    if genre:
+        classes = query.order_by(
+            ShortTermClass.start_date.asc(),
+            ShortTermClass.start_time.asc()
+        ).all()
+
+        return [
+            short_term_class_to_dict(item)
+            for item in classes
+            if genre in (item.genres or [])
+        ]
+
+    classes = (
+        query
+        .order_by(
+            ShortTermClass.start_date.asc(),
+            ShortTermClass.start_time.asc()
+        )
+        .all()
+    )
+
+    return [
+        short_term_class_to_dict(item)
+        for item in classes
+    ]
+
+# 단기 클래스 전체 조회 (관리자)
+@app.get("/admin/short-term-classes")
+def get_all_short_term_classes(
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    classes = (
+        db.query(ShortTermClass)
+        .order_by(
+            ShortTermClass.start_date.desc(),
+            ShortTermClass.start_time.desc()
+        )
+        .all()
+    )
+
+    return [
+        short_term_class_to_dict(item)
+        for item in classes
+    ]
+
 # 이벤트 등록
 @app.post("/events")
 def create_event(
@@ -746,6 +972,48 @@ def create_event(
         )
 
 
+# 단기 클래스 등록
+@app.post("/short-term-classes")
+def create_short_term_class(
+    class_data: ShortTermClassCreate,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    try:
+        new_class = ShortTermClass(
+            title=class_data.title,
+            genres=class_data.genres,  # genre → genres
+            address=class_data.address,
+            latitude=class_data.latitude,
+            longitude=class_data.longitude,
+            start_date=class_data.start_date,
+            end_date=class_data.end_date,
+            start_time=class_data.start_time,
+            end_time=class_data.end_time,
+            registration_url=class_data.registration_url,
+            description=class_data.description,
+        )
+
+        db.add(new_class)
+
+        update_last_updated(db)
+        db.commit()
+        db.refresh(new_class)
+
+        return {
+            "message": "단기 클래스가 성공적으로 등록되었습니다.",
+            "short_term_class": short_term_class_to_dict(new_class),
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("단기 클래스 등록 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="단기 클래스 등록 중 오류가 발생했습니다.",
+        )
+    
 # 특정 이벤트 조회
 @app.get("/events/{event_id}")
 def get_event(
@@ -755,6 +1023,26 @@ def get_event(
     event = find_event(db, event_id)
     return event_to_dict(event)
 
+
+# 특정 단기 클래스 조회
+@app.get("/short-term-classes/{class_id}")
+def get_short_term_class(
+    class_id: int,
+    db: Session = Depends(get_db),
+):
+    short_term_class = (
+        db.query(ShortTermClass)
+        .filter(ShortTermClass.id == class_id)
+        .first()
+    )
+
+    if short_term_class is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 단기 클래스를 찾을 수 없습니다.",
+        )
+
+    return short_term_class_to_dict(short_term_class)
 
 # 이벤트 수정
 @app.put("/events/{event_id}")
@@ -797,6 +1085,96 @@ def update_event(
             detail="이벤트 수정 중 오류가 발생했습니다.",
         )
 
+
+# 단기 클래스 수정
+@app.put("/short-term-classes/{class_id}")
+def update_short_term_class(
+    class_id: int,
+    class_data: ShortTermClassCreate,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    short_term_class = (
+        db.query(ShortTermClass)
+        .filter(ShortTermClass.id == class_id)
+        .first()
+    )
+
+    if short_term_class is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 단기 클래스를 찾을 수 없습니다.",
+        )
+
+    try:
+        short_term_class.title = class_data.title
+        short_term_class.genres = class_data.genres
+        short_term_class.address = class_data.address
+        short_term_class.latitude = class_data.latitude
+        short_term_class.longitude = class_data.longitude
+        short_term_class.start_date = class_data.start_date
+        short_term_class.end_date = class_data.end_date
+        short_term_class.start_time = class_data.start_time
+        short_term_class.end_time = class_data.end_time
+        short_term_class.registration_url = class_data.registration_url
+        short_term_class.description = class_data.description
+
+        update_last_updated(db)
+        db.commit()
+        db.refresh(short_term_class)
+
+        return {
+            "message": "단기 클래스 정보가 성공적으로 수정되었습니다.",
+            "short_term_class": short_term_class_to_dict(short_term_class),
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("단기 클래스 수정 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="단기 클래스 수정 중 오류가 발생했습니다.",
+        )
+
+# 단기 클래스 삭제
+@app.delete("/short-term-classes/{class_id}")
+def delete_short_term_class(
+    class_id: int,
+    db: Session = Depends(get_db),
+    current_admin: str = Depends(get_current_admin),
+):
+    short_term_class = (
+        db.query(ShortTermClass)
+        .filter(ShortTermClass.id == class_id)
+        .first()
+    )
+
+    if short_term_class is None:
+        raise HTTPException(
+            status_code=404,
+            detail="해당 단기 클래스를 찾을 수 없습니다.",
+        )
+
+    try:
+        db.delete(short_term_class)
+
+        update_last_updated(db)
+        db.commit()
+
+        return {
+            "message": "단기 클래스가 성공적으로 삭제되었습니다.",
+            "deleted_id": class_id,
+        }
+
+    except Exception as e:
+        db.rollback()
+        print("단기 클래스 삭제 오류:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="단기 클래스 삭제 중 오류가 발생했습니다.",
+        )
 
 # 이벤트 삭제
 @app.delete("/events/{event_id}")

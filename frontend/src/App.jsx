@@ -11,6 +11,7 @@ import MapView from "./components/MapView";
 import AdminPanel from "./components/AdminPanel";
 import EventAdminPanel from "./components/EventAdminPanel";
 import AdminLogin from "./components/AdminLogin";
+import ShortTermClassAdminPanel from "./components/ShortTermClassAdminPanel";
 
 import "./App.css";
 
@@ -61,38 +62,49 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [academyContentType, setAcademyContentType] = useState("academy");
+
+  const [shortTermSortOrder, setShortTermSortOrder] = useState("default");
+
   const [lastUpdated, setLastUpdated] = useState("");
 
   // 현재 지도 모드
 const [mapMode, setMapMode] = useState("academy");
 
-// 이벤트 데이터
+// 행사 데이터
 const [events, setEvents] = useState([]);
+const [shortTermClasses, setShortTermClasses] = useState([]);
+const [selectedShortTermClass, setSelectedShortTermClass] = useState(null);
 const [eventLoading, setEventLoading] = useState(true);
 const [eventError, setEventError] = useState("");
 
-// 관리자 이벤트 데이터 (종료된 이벤트 포함)
+const [adminShortTermClasses, setAdminShortTermClasses] = useState([]);
+const [adminShortTermLoading, setAdminShortTermLoading] = useState(false);
+const [adminShortTermError, setAdminShortTermError] = useState("");
+const [editingShortTermClass, setEditingShortTermClass] = useState(null);
+
+// 관리자 행사 데이터 (종료된 행사 포함)
 const [adminEvents, setAdminEvents] = useState([]);
 const [adminEventLoading, setAdminEventLoading] = useState(false);
 const [adminEventError, setAdminEventError] = useState("");
 
-// 이벤트 검색 및 필터
+// 행사 검색 및 필터
 const [eventKeyword, setEventKeyword] = useState("");
 const [eventCategory, setEventCategory] = useState("");
 const [eventGenre, setEventGenre] = useState("");
 
-// 이벤트 정렬 기준
+// 행사 정렬 기준
 const [eventSortOrder, setEventSortOrder] = useState("date-asc");
 const [eventSortLoading, setEventSortLoading] = useState(false);
 
-// 이벤트 선택
+// 행사 선택
 const [selectedEvent, setSelectedEvent] = useState(null);
 
-// 이벤트 지도 영역 검색
+// 행사 지도 영역 검색
 const [isEventAreaSearchActive, setIsEventAreaSearchActive] =
   useState(false);
 
-// 이벤트 주변 검색
+// 행사 주변 검색
 const [isEventNearbySearchActive, setIsEventNearbySearchActive] =
   useState(false);
 const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
@@ -229,7 +241,7 @@ useEffect(() => {
     fetchAcademies();
   }, [refreshKey]);
 
-  // 이벤트 데이터 가져오기
+  // 행사 데이터 가져오기
 useEffect(() => {
   const fetchEvents = async () => {
     try {
@@ -239,13 +251,13 @@ useEffect(() => {
       const response = await fetch(`${API_URL}/events`);
 
       if (!response.ok) {
-        throw new Error("이벤트 데이터를 불러오지 못했습니다.");
+        throw new Error("행사 데이터를 불러오지 못했습니다.");
       }
 
       const data = await response.json();
       setEvents(data);
     } catch (err) {
-      console.error("이벤트 데이터 조회 오류:", err);
+      console.error("행사 데이터 조회 오류:", err);
       setEventError(err.message || "서버 연결에 실패했습니다.");
     } finally {
       setEventLoading(false);
@@ -255,7 +267,7 @@ useEffect(() => {
   fetchEvents();
 }, [refreshKey]);
 
-// 관리자 이벤트 데이터 가져오기 (종료된 이벤트 포함)
+// 관리자 행사 데이터 가져오기 (종료된 행사 포함)
 useEffect(() => {
   if (
     !isAdminMode ||
@@ -277,13 +289,13 @@ useEffect(() => {
       });
 
       if (!response.ok) {
-        throw new Error("관리자 이벤트 데이터를 불러오지 못했습니다.");
+        throw new Error("관리자 행사 데이터를 불러오지 못했습니다.");
       }
 
       const data = await response.json();
       setAdminEvents(data);
     } catch (err) {
-      console.error("관리자 이벤트 조회 오류:", err);
+      console.error("관리자 행사 조회 오류:", err);
       setAdminEventError(
         err.message || "서버 연결에 실패했습니다."
       );
@@ -294,6 +306,76 @@ useEffect(() => {
 
   fetchAdminEvents();
 }, [isAdminMode, adminToken, adminEntity, refreshKey]);
+
+// 관리자 단기 클래스 데이터 가져오기
+useEffect(() => {
+  if (
+    !isAdminMode ||
+    !adminToken ||
+    adminEntity !== "short-term"
+  ) {
+    return;
+  }
+
+  const fetchAdminShortTermClasses = async () => {
+    try {
+      setAdminShortTermLoading(true);
+      setAdminShortTermError("");
+
+      const response = await fetch(
+        `${API_URL}/admin/short-term-classes`,
+        {
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "관리자 단기 클래스 데이터를 불러오지 못했습니다."
+        );
+      }
+
+      const data = await response.json();
+      setAdminShortTermClasses(data);
+    } catch (err) {
+      console.error("관리자 단기 클래스 조회 오류:", err);
+      setAdminShortTermError(
+        err.message || "서버 연결에 실패했습니다."
+      );
+    } finally {
+      setAdminShortTermLoading(false);
+    }
+  };
+
+  fetchAdminShortTermClasses();
+}, [
+  isAdminMode,
+  adminToken,
+  adminEntity,
+  refreshKey,
+]);
+
+// 단기 클래스 데이터 가져오기
+useEffect(() => {
+  const fetchShortTermClasses = async () => {
+    try {
+      const response = await fetch(`${API_URL}/short-term-classes`);
+
+      if (!response.ok) {
+        throw new Error("단기 클래스 데이터를 불러오지 못했습니다.");
+      }
+
+      const data = await response.json();
+      setShortTermClasses(data);
+    } catch (err) {
+      console.error("단기 클래스 데이터 조회 오류:", err);
+    }
+  };
+
+  fetchShortTermClasses();
+}, [refreshKey]);
 
 useEffect(() => {
   const fetchGenres = async () => {
@@ -558,7 +640,127 @@ if (sortOrder === "distance") {
     userLocation,
   ]);
 
-// 이벤트 검색 및 필터링 + 정렬
+
+
+// 단기 클래스 검색 및 필터링
+const visibleShortTermClasses = useMemo(() => {
+  let result = shortTermClasses;
+
+  // 키워드 검색: 제목, 주소, 장르
+  const searchText = keyword.trim().toLowerCase();
+
+  if (searchText) {
+    result = result.filter((item) => {
+      const itemGenres = Array.isArray(item.genres)
+        ? item.genres
+        : item.genre
+          ? [item.genre]
+          : [];
+
+      return (
+        item.title?.toLowerCase().includes(searchText) ||
+        item.address?.toLowerCase().includes(searchText) ||
+        itemGenres.some((genre) =>
+          genre.toLowerCase().includes(searchText)
+        )
+      );
+    });
+  }
+
+  // 내 주변 검색
+  if (userLocation && isNearbySearchActive) {
+    result = result.filter((item) => {
+      if (item.latitude == null || item.longitude == null) {
+        return false;
+      }
+
+      const distance = getDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        Number(item.latitude),
+        Number(item.longitude)
+      );
+
+      return distance <= nearbyRadius;
+    });
+  }
+
+  // 지도 영역 검색
+  if (isAreaSearchActive && mapBounds) {
+    result = result.filter((item) => {
+      if (item.latitude == null || item.longitude == null) {
+        return false;
+      }
+
+      const latitude = Number(item.latitude);
+      const longitude = Number(item.longitude);
+
+      return (
+        latitude >= mapBounds.south &&
+        latitude <= mapBounds.north &&
+        longitude >= mapBounds.west &&
+        longitude <= mapBounds.east
+      );
+    });
+  }
+
+  // 장르 필터: 복수 장르 중 하나라도 일치하면 표시
+  if (selectedGenre) {
+    result = result.filter((item) => {
+      const itemGenres = Array.isArray(item.genres)
+        ? item.genres
+        : item.genre
+          ? [item.genre]
+          : [];
+
+      return itemGenres.includes(selectedGenre);
+    });
+  }
+
+  return result;
+}, [
+  shortTermClasses,
+  keyword,
+  userLocation,
+  isNearbySearchActive,
+  nearbyRadius,
+  isAreaSearchActive,
+  mapBounds,
+  selectedGenre,
+]);
+
+
+
+const sortedShortTermClasses = useMemo(() => {
+  const items = [...visibleShortTermClasses];
+
+  switch (shortTermSortOrder) {
+    case "date-asc":
+      return items.sort((a, b) =>
+        a.start_date.localeCompare(b.start_date)
+      );
+
+    case "date-desc":
+      return items.sort((a, b) =>
+        b.start_date.localeCompare(a.start_date)
+      );
+
+    case "name-asc":
+      return items.sort((a, b) =>
+        a.title.localeCompare(b.title, "ko")
+      );
+
+    case "name-desc":
+      return items.sort((a, b) =>
+        b.title.localeCompare(a.title, "ko")
+      );
+
+    default:
+      return items;
+  }
+}, [visibleShortTermClasses, shortTermSortOrder]);
+
+// 행사 검색 및 필터링 + 정렬
 const visibleEvents = useMemo(() => {
   let result = events.filter((event) => {
     const searchText = eventKeyword.trim().toLowerCase();
@@ -578,7 +780,7 @@ const visibleEvents = useMemo(() => {
     return matchesKeyword && matchesCategory && matchesGenre;
   });
 
-  // 현재 지도 영역 내 이벤트만 표시
+  // 현재 지도 영역 내 행사만 표시
   if (isEventAreaSearchActive && mapBounds) {
     result = result.filter((event) => {
       const latitude = Number(event.latitude);
@@ -621,7 +823,7 @@ const visibleEvents = useMemo(() => {
     });
   }
 
-  // 내 주변 이벤트 검색일 때만 제한
+  // 내 주변 행사 검색일 때만 제한
   if (isEventNearbySearchActive) {
   result = result.filter(
     (event) => event.distance <= nearbyRadius
@@ -722,40 +924,48 @@ const handlePanelDragEnd = () => {
   setMobilePanelState("detail");
 }, []);
 
-  // 이벤트 선택
+  // 행사 선택
 const handleSelectEvent = useCallback((event) => {
   setSelectedEvent(event);
   setMobilePanelState("detail");
 }, []);
 
-// 이벤트 선택 해제
+// 단기 클래스 선택
+const handleSelectShortTermClass = useCallback((shortTermClass) => {
+  setSelectedAcademy(null);
+  setSelectedEvent(null);
+  setSelectedShortTermClass(shortTermClass);
+  setMobilePanelState("detail");
+}, []);
+
+// 행사 선택 해제
 const handleCloseEventDetail = () => {
   setSelectedEvent(null);
   setMobilePanelState("preview");
 };
 
-// 현재 지도 영역에서 이벤트 검색
+// 현재 지도 영역에서 행사 검색
 const handleSearchEventsThisArea = () => {
   if (!mapBounds) return;
 
-  // 현재 지도 영역 내 이벤트만 검색
+  // 현재 지도 영역 내 행사만 검색
   setIsEventAreaSearchActive(true);
   setIsEventNearbySearchActive(false);
 
-  // 선택된 이벤트 초기화
+  // 선택된 행사 초기화
   setSelectedEvent(null);
 
   // 모바일 상세 검색 조건 패널 닫기
   setIsMobileFilterOpen(false);
 
-  // 모바일 화면을 이벤트 목록으로 전환
+  // 모바일 화면을 행사 목록으로 전환
   setMobilePanelState("expanded");
 
   // 지도 범위 재조정 트리거
   setFitBoundsTrigger((prev) => prev + 1);
 };
 
-// 내 주변 이벤트 검색
+// 내 주변 행사 검색
 const handleSearchEventsNearby = () => {
   if (!navigator.geolocation) {
     setLocationError("이 브라우저에서는 위치 정보를 사용할 수 없습니다.");
@@ -800,7 +1010,7 @@ const handleSearchEventsNearby = () => {
   );
 };
 
-// 이벤트 검색 초기화
+// 행사 검색 초기화
 const handleResetEventSearch = () => {
   setEventKeyword("");
   setEventCategory("");
@@ -819,7 +1029,7 @@ const handleShowAllEvents = () => {
   setIsEventAreaSearchActive(false);
   setIsEventNearbySearchActive(false);
 
-  // 이벤트 검색 필터 초기화
+  // 행사 검색 필터 초기화
   setEventKeyword("");
   setEventCategory("");
   setEventGenre("");
@@ -827,11 +1037,11 @@ const handleShowAllEvents = () => {
   // 정렬 조건 초기화
   setEventSortOrder("date-asc");
 
-  // 사용자 위치 및 선택 이벤트 초기화
+  // 사용자 위치 및 선택 행사 초기화
   setUserLocation(null);
   setSelectedEvent(null);
 
-  // 지도 전체 이벤트 표시 트리거
+  // 지도 전체 행사 표시 트리거
   setFitBoundsTrigger((prev) => prev + 1);
 };
 
@@ -842,6 +1052,7 @@ const handleChangeMapMode = (nextMode) => {
   setMapMode(nextMode);
   setSelectedAcademy(null);
   setSelectedEvent(null);
+  setSelectedShortTermClass(null);
   setMobilePanelState("preview");
   setIsMobileFilterOpen(false);
 };
@@ -954,7 +1165,7 @@ const handleSortChange = (event) => {
   );
 };
 
-// 이벤트 정렬 기준 변경
+// 행사 정렬 기준 변경
 const handleEventSortChange = (event) => {
   const nextSortOrder = event.target.value;
 
@@ -1073,6 +1284,7 @@ const handleEventSortChange = (event) => {
     setAdminTab("register");
      setAdminEntity("academy");
     setEditingAcademy(null);
+    setEditingShortTermClass(null);
     setEditingEvent(null);
     setSelectedAcademy(null);
     setDeleteError("");
@@ -1087,6 +1299,7 @@ const handleEventSortChange = (event) => {
   setAdminTab("register");
   setAdminEntity("academy");
   setEditingAcademy(null);
+  setEditingShortTermClass(null);
   setEditingEvent(null);
   setDeleteError("");
 };
@@ -1097,6 +1310,7 @@ const handleEventSortChange = (event) => {
 
     setAdminToken(null);
     setEditingAcademy(null);
+    setEditingShortTermClass(null);
     setIsAdminMode(false);
     setDeleteError("");
     setAdminTab("register");
@@ -1106,37 +1320,90 @@ const handleEventSortChange = (event) => {
   const handleCloseAdmin = () => {
     setIsAdminMode(false);
     setEditingAcademy(null);
+    setEditingShortTermClass(null);
     setDeleteError("");
   };
 
   // 등록 또는 수정 성공
   const handleAdminSuccess = () => {
   setEditingAcademy(null);
+  setEditingShortTermClass(null);
   setEditingEvent(null);
   setAdminTab("manage");
   setDeleteError("");
   setRefreshKey((prev) => prev + 1);
 };
 
-  // 학원/이벤트 관리자 종류 변경
+  // 학원/행사 관리자 종류 변경
 const handleChangeAdminEntity = (entity) => {
   setAdminEntity(entity);
   setAdminTab("register");
   setEditingAcademy(null);
+  setEditingShortTermClass(null);
   setEditingEvent(null);
   setDeleteError("");
 };
 
-// 이벤트 수정 시작
+// 행사 수정 시작
 const handleEditEvent = (event) => {
   setEditingEvent(event);
   setDeleteError("");
 };
 
-// 이벤트 삭제
+// 단기 클래스 수정 시작
+const handleEditShortTermClass = (item) => {
+  setEditingShortTermClass(item);
+  setAdminShortTermError("");
+};
+
+// 단기 클래스 수정 취소
+const handleCancelShortTermClassEdit = () => {
+  setEditingShortTermClass(null);
+};
+
+// 단기 클래스 삭제
+const handleDeleteShortTermClass = async (item) => {
+  const confirmed = window.confirm(
+    `"${item.title}" 단기 클래스를 삭제할까요?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setAdminShortTermError("");
+
+    const response = await fetch(
+      `${API_URL}/short-term-classes/${item.id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail || "단기 클래스 삭제에 실패했습니다."
+      );
+    }
+
+    setEditingShortTermClass(null);
+    setRefreshKey((prev) => prev + 1);
+  } catch (error) {
+    console.error("단기 클래스 삭제 오류:", error);
+    setAdminShortTermError(
+      error.message || "단기 클래스 삭제에 실패했습니다."
+    );
+  }
+};
+
+// 행사 삭제
 const handleDeleteEvent = async (event) => {
   const confirmed = window.confirm(
-    `"${event.title}" 이벤트를 삭제할까요?`
+    `"${event.title}" 행사를 삭제할까요?`
   );
 
   if (!confirmed) return;
@@ -1159,7 +1426,7 @@ const handleDeleteEvent = async (event) => {
 
     if (!response.ok) {
       throw new Error(
-        data.detail || "이벤트 삭제에 실패했습니다."
+        data.detail || "행사 삭제에 실패했습니다."
       );
     }
 
@@ -1170,8 +1437,8 @@ const handleDeleteEvent = async (event) => {
     setEditingEvent(null);
     setRefreshKey((prev) => prev + 1);
   } catch (error) {
-    console.error("이벤트 삭제 오류:", error);
-    setDeleteError(error.message || "이벤트 삭제에 실패했습니다.");
+    console.error("행사 삭제 오류:", error);
+    setDeleteError(error.message || "행사 삭제에 실패했습니다.");
   } finally {
     setDeletingEventId(null);
   }
@@ -1192,6 +1459,7 @@ const handleDeleteEvent = async (event) => {
   const handleChangeAdminTab = (tab) => {
   setAdminTab(tab);
   setEditingAcademy(null);
+  setEditingShortTermClass(null);
   setEditingEvent(null);
   setDeleteError("");
 };
@@ -1385,7 +1653,7 @@ const handleDeleteEvent = async (event) => {
                 </div>
                 
               
-                {/* 학원 / 이벤트 선택 */}
+                {/* 학원 / 행사 선택 */}
                 <div className="admin-tabs">
                   <button
                     className={`admin-tab ${
@@ -1402,7 +1670,16 @@ const handleDeleteEvent = async (event) => {
                     }`}
                     onClick={() => handleChangeAdminEntity("event")}
                   >
-                    이벤트 관리
+                    행사 관리
+                  </button>
+
+                  <button
+                    className={`admin-tab ${
+                      adminEntity === "short-term" ? "active" : ""
+                    }`}
+                    onClick={() => handleChangeAdminEntity("short-term")}
+                  >
+                    단기 클래스 관리
                   </button>
                 </div>
 
@@ -1414,7 +1691,11 @@ const handleDeleteEvent = async (event) => {
                     }`}
                     onClick={() => handleChangeAdminTab("register")}
                   >
-                    {adminEntity === "academy" ? "학원 등록" : "이벤트 등록"}
+                    {adminEntity === "academy"
+                      ? "학원 등록"
+                      : adminEntity === "event"
+                        ? "행사 등록"
+                        : "단기 클래스 등록"}
                   </button>
 
                   <button
@@ -1423,16 +1704,23 @@ const handleDeleteEvent = async (event) => {
                     }`}
                     onClick={() => handleChangeAdminTab("manage")}
                   >
-                    {adminEntity === "academy" ? "학원 목록" : "이벤트 목록"}
+                    {adminEntity === "academy"
+                      ? "학원 목록"
+                      : adminEntity === "event"
+                        ? "행사 목록"
+                        : "단기 클래스 목록"}
+
                     <span>
                       {adminEntity === "academy"
                         ? academies.length
-                        : adminEvents.length}
+                        : adminEntity === "event"
+                          ? adminEvents.length
+                          : adminShortTermClasses.length}
                     </span>
                   </button>
                 </div>
 
-                {/* 이벤트 관리자 */}
+                {/* 행사 관리자 */}
                 {adminEntity === "event" ? (
                   adminTab === "register" || editingEvent ? (
                     <EventAdminPanel
@@ -1454,7 +1742,7 @@ const handleDeleteEvent = async (event) => {
                     <section className="academy-management">
                       <div className="management-heading">
                         <div>
-                          <h2>등록된 이벤트</h2>
+                          <h2>등록된 행사</h2>
                           <p>배틀, 공연 및 기타 정보를 수정하거나 삭제할 수 있습니다.</p>
                         </div>
                         <span className="management-count">
@@ -1468,7 +1756,7 @@ const handleDeleteEvent = async (event) => {
 
                       {adminEventLoading ? (
                         <div className="empty-message">
-                          이벤트 정보를 불러오는 중입니다.
+                          행사 정보를 불러오는 중입니다.
                         </div>
                       ) : adminEventError ? (
                         <div className="error-message">
@@ -1481,7 +1769,7 @@ const handleDeleteEvent = async (event) => {
                         </div>
                       ) : adminEvents.length === 0 ? (
                         <div className="empty-message">
-                          아직 등록된 이벤트가 없습니다.
+                          아직 등록된 행사가 없습니다.
                         </div>
                       ) : (
                         <div className="management-list">
@@ -1527,6 +1815,111 @@ const handleDeleteEvent = async (event) => {
                                   {deletingEventId === event.id
                                     ? "삭제 중..."
                                     : "삭제"}
+                                </button>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  )
+                ) : adminEntity === "short-term" ? (
+                  adminTab === "register" || editingShortTermClass ? (
+                    <ShortTermClassAdminPanel
+                      key={
+                        editingShortTermClass
+                          ? `edit-short-term-${editingShortTermClass.id}`
+                          : "create-short-term"
+                      }
+                      mode={editingShortTermClass ? "edit" : "create"}
+                      initialClass={editingShortTermClass}
+                      adminToken={adminToken}
+                      onSuccess={handleAdminSuccess}
+                      onCancel={() => {
+                        setEditingShortTermClass(null);
+                        setAdminTab("manage");
+                      }}
+                    />
+                  ) : (
+                    <section className="academy-management">
+                      <div className="management-heading">
+                        <div>
+                          <h2>등록된 단기 클래스</h2>
+                          <p>단기 클래스 정보를 수정하거나 삭제할 수 있습니다.</p>
+                        </div>
+                        <span className="management-count">
+                          {adminShortTermClasses.length}개
+                        </span>
+                      </div>
+
+                      {adminShortTermError && (
+                        <div className="admin-error">
+                          {adminShortTermError}
+                        </div>
+                      )}
+
+                      {adminShortTermLoading ? (
+                        <div className="empty-message">
+                          단기 클래스 정보를 불러오는 중입니다.
+                        </div>
+                      ) : adminShortTermClasses.length === 0 ? (
+                        <div className="empty-message">
+                          아직 등록된 단기 클래스가 없습니다.
+                        </div>
+                      ) : (
+                        <div className="management-list">
+                          {adminShortTermClasses.map((item) => (
+                            <article
+                              className="management-card"
+                              key={item.id}
+                            >
+                              <div className="management-card-info">
+                                <h3>{item.title}</h3>
+
+                                <div className="management-tags">
+                                  {(item.genres || (item.genre ? [item.genre] : [])).map((genre) => (
+                                    <span key={genre}>
+                                      {formatGenre(genre)}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                {item.address && (
+                                  <p>{item.address}</p>
+                                )}
+
+                                <p>
+                                  {item.start_date} ~ {item.end_date}
+                                </p>
+
+                                {(item.start_time || item.end_time) && (
+                                  <p>
+                                    {item.start_time
+                                      ? item.start_time.slice(0, 5)
+                                      : ""}
+                                    {item.start_time && item.end_time
+                                      ? " ~ "
+                                      : ""}
+                                    {item.end_time
+                                      ? item.end_time.slice(0, 5)
+                                      : ""}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="management-actions">
+                                <button
+                                  className="management-edit-button"
+                                  onClick={() => handleEditShortTermClass(item)}
+                                >
+                                  수정
+                                </button>
+
+                                <button
+                                  className="management-delete-button"
+                                  onClick={() => handleDeleteShortTermClass(item)}
+                                >
+                                  삭제
                                 </button>
                               </div>
                             </article>
@@ -1666,7 +2059,11 @@ const handleDeleteEvent = async (event) => {
                 <input
                   className="search-input"
                   type="text"
-                  placeholder="학원명 또는 주소 검색"
+                  placeholder={
+                    academyContentType === "short-term"
+                      ? "단기 클래스 또는 주소 검색 검색"
+                      : "학원명 또는 주소 검색"
+                  }
                   value={keyword}
                   onChange={(event) =>
                     setKeyword(event.target.value)
@@ -1738,50 +2135,52 @@ const handleDeleteEvent = async (event) => {
                     ))}
                   </select>
                 </div>
-
-                <div className="filter-group">
-                  <label htmlFor="price-filter">최대 수강료</label>
-                  <div className="price-input-wrapper">
-                    <input
-                      id="price-filter"
-                      type="number"
-                      min="0"
-                      placeholder="금액 입력"
-                      value={maxPrice}
-                      onChange={(event) =>
-                        setMaxPrice(event.target.value)
-                      }
-                    />
-                    <span>원</span>
+                {academyContentType !== "short-term" && (
+                  <div className="filter-group">
+                    <label htmlFor="price-filter">최대 수강료</label>
+                    <div className="price-input-wrapper">
+                      <input
+                        id="price-filter"
+                        type="number"
+                        min="0"
+                        placeholder="금액 입력"
+                        value={maxPrice}
+                        onChange={(event) =>
+                          setMaxPrice(event.target.value)
+                        }
+                      />
+                      <span>원</span>
+                    </div>
                   </div>
-                </div>
+                )}
               </section>
 
               {/* 학원 목록 */}
-              <section className="academy-section">
-                <div className="section-heading academy-list-heading">
-                  <div className="academy-list-title">
-                    <h3>학원 목록</h3>
-                    <span className="academy-count">
-                      {visibleAcademies.length}개
-                    </span>
+                <section className="academy-section">
+                  <div className="detail-class-day-filter">
+                    <button
+                      type="button"
+                      className={academyContentType === "academy" ? "active" : ""}
+                      onClick={() => {
+                        setAcademyContentType("academy");
+                        setSelectedShortTermClass(null);
+                      }}
+                    >
+                      학원
+                    </button>
+
+                    <button
+                      type="button"
+                      className={academyContentType === "short-term" ? "active" : ""}
+                      onClick={() => {
+                        setAcademyContentType("short-term");
+                        setSelectedAcademy(null);
+                      }}
+                    >
+                      단기 클래스
+                    </button>
                   </div>
-
-                  <select
-                    className="sort-select"
-                    aria-label="학원 정렬 기준"
-                    value={sortOrder}
-                    onChange={handleSortChange}
-                  >
-                    <option value="default">기본순</option>
-                    <option value="distance">거리순</option>
-                    <option value="price-asc">금액 낮은순</option>
-                    <option value="price-desc">금액 높은순</option>
-                    <option value="name-asc">이름순</option>
-                    <option value="name-desc">이름 역순</option>
-                  </select>
-                </div>
-
+                
                 {(
                   isAreaSearchActive ||
                   isNearbySearchActive ||
@@ -1794,9 +2193,9 @@ const handleDeleteEvent = async (event) => {
                   <div className="area-search-status">
                     <span>
                       {isNearbySearchActive
-                        ? "내 주변 학원 검색 중"
+                        ? `내 주변 ${academyContentType === "short-term" ? "단기 클래스" : "학원"} 검색 중`
                         : isAreaSearchActive
-                        ? "현재 지도 영역 검색 중"
+                        ? `현재 지도 영역 ${academyContentType === "short-term" ? "단기 클래스" : "학원"} 검색 중`
                         : "검색 조건 적용 중"}
                     </span>
 
@@ -1809,98 +2208,182 @@ const handleDeleteEvent = async (event) => {
                   </div>
                 )}
 
-                {loading ? (
-                  <div className="empty-message">
-                    학원 정보를 불러오는 중입니다.
-                  </div>
-                ) : error ? (
-                  <div className="error-message">
-                    {error}
-                    <button
-                      onClick={() =>
-                        setRefreshKey((prev) => prev + 1)
-                      }
-                    >
-                      다시 시도
-                    </button>
-                  </div>
-                ) : visibleAcademies.length === 0 ? (
-                  <div className="empty-message">
-                    검색 조건에 맞는 학원이 없습니다.
-                  </div>
-                ) : (
-                  <div className="academy-list">
-                    {visibleAcademies.map((academy) => (
-                      <button
-                        key={academy.id}
-                        className={`academy-card ${
-                          selectedAcademy?.id === academy.id
-                            ? "selected"
-                            : ""
-                        }`}
-                        onClick={() =>
-                          handleSelectAcademy(academy)
-                        }
+                {academyContentType === "academy" ? (
+                  <>
+                    <div className="section-heading academy-list-heading">
+                      <div className="academy-list-title">
+                        <h3>학원 목록</h3>
+                        <span className="academy-count">
+                          {visibleAcademies.length}개
+                        </span>
+                      </div>
+
+                      <select
+                        className="sort-select"
+                        aria-label="학원 정렬 기준"
+                        value={sortOrder}
+                        onChange={handleSortChange}
                       >
-                        <div className="academy-card-header">
-                          <h4>{academy.name}</h4>
-                        </div>
+                        <option value="default">기본순</option>
+                        <option value="distance">거리순</option>
+                        <option value="price-asc">금액 낮은순</option>
+                        <option value="price-desc">금액 높은순</option>
+                        <option value="name-asc">이름순</option>
+                        <option value="name-desc">이름 역순</option>
+                      </select>
+                    </div>
 
-                        <p className="academy-address">
-                          {academy.address}
-                        </p>
+                    {loading ? (
+                      <div className="empty-message">
+                        학원 정보를 불러오는 중입니다.
+                      </div>
+                    ) : error ? (
+                      <div className="error-message">
+                        {error}
+                        <button onClick={() => setRefreshKey((prev) => prev + 1)}>
+                          다시 시도
+                        </button>
+                      </div>
+                    ) : visibleAcademies.length === 0 ? (
+                      <div className="empty-message">
+                        검색 조건에 맞는 학원이 없습니다.
+                      </div>
+                    ) : (
+                      <div className="academy-list">
+                        {visibleAcademies.map((academy) => (
+                          <button
+                            key={academy.id}
+                            className={`academy-card ${
+                              selectedAcademy?.id === academy.id ? "selected" : ""
+                            }`}
+                            onClick={() => handleSelectAcademy(academy)}
+                          >
+                            <div className="academy-card-header">
+                              <h4>{academy.name}</h4>
+                            </div>
 
-                        <div className="academy-genres">
-                          {(() => {
-                            const genreCounts = {};
+                            <p className="academy-address">{academy.address}</p>
 
-                            (academy.classes || []).forEach((danceClass) => {
-                              const genre = danceClass.genre;
-                              if (!genre) return;
+                            <div className="academy-genres">
+                              {(() => {
+                                const genreCounts = {};
 
-                              genreCounts[genre] = (genreCounts[genre] || 0) + 1;
-                            });
+                                (academy.classes || []).forEach((danceClass) => {
+                                  const genre = danceClass.genre;
+                                  if (!genre) return;
+                                  genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+                                });
 
-                            const sortedGenres = Object.entries(genreCounts)
-                              .sort((a, b) => b[1] - a[1])
-                              .map(([genre]) => genre);
+                                const sortedGenres = Object.entries(genreCounts)
+                                  .sort((a, b) => b[1] - a[1])
+                                  .map(([genre]) => genre);
 
-                            return (
-                              <>
-                                {sortedGenres.slice(0, 4).map((genre) => (
+                                return (
+                                  <>
+                                    {sortedGenres.slice(0, 4).map((genre) => (
+                                      <span
+                                        key={`${academy.id}-${genre}`}
+                                        className="genre-tag"
+                                      >
+                                        {formatGenre(genre)}
+                                      </span>
+                                    ))}
+
+                                    {sortedGenres.length > 4 && (
+                                      <span className="genre-more">
+                                        +{sortedGenres.length - 4}
+                                      </span>
+                                    )}
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="section-heading academy-list-heading">
+                      <div className="academy-list-title">
+                        <h3>단기 클래스</h3>
+                        <span className="academy-count">
+                          {visibleShortTermClasses.length}개
+                        </span>
+                      </div>
+
+                      <select
+                        className="sort-select"
+                        aria-label="단기 클래스 정렬 기준"
+                        value={shortTermSortOrder}
+                        onChange={(e) => setShortTermSortOrder(e.target.value)}
+                      >
+                        <option value="default">기본순</option>
+                        <option value="date-asc">시작일 빠른순</option>
+                        <option value="date-desc">시작일 늦은순</option>
+                        <option value="name-asc">이름순</option>
+                        <option value="name-desc">이름 역순</option>
+                      </select>
+                    </div>
+                    {visibleShortTermClasses.length === 0 ? (
+                      <div className="empty-message">
+                        등록된 단기 클래스가 없습니다.
+                      </div>
+                    ) : (
+                      <div className="academy-list short-term-class-list">
+                        {sortedShortTermClasses.map((item) => (
+                          <button
+                            key={item.id}
+                            className={`academy-card ${
+                              selectedShortTermClass?.id === item.id ? "selected" : ""
+                            }`}
+                            onClick={() => handleSelectShortTermClass(item)}
+                          >
+                            <div className="academy-card-header">
+                              <h4>{item.title}</h4>
+                            </div>
+
+                            {item.address && (
+                              <p className="academy-address">{item.address}</p>
+                            )}
+
+                            <div className="academy-genres">
+                              {(item.genres || (item.genre ? [item.genre] : []))
+                                .slice(0, 4)
+                                .map((genre) => (
                                   <span
-                                    key={`${academy.id}-${genre}`}
+                                    key={`${item.id}-${genre}`}
                                     className="genre-tag"
                                   >
                                     {formatGenre(genre)}
                                   </span>
                                 ))}
 
-                                {sortedGenres.length > 4 && (
-                                  <span className="genre-more">
-                                    +{sortedGenres.length - 4}
-                                  </span>
-                                )}
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                              {(item.genres || (item.genre ? [item.genre] : [])).length > 4 && (
+                                <span className="genre-tag more">
+                                  +{(item.genres || (item.genre ? [item.genre] : [])).length - 4}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
                 )}
-                            </section>
+              </section>
             </>
           ) : (
             <>
-              {/* 이벤트 검색 */}
+              {/* 행사 검색 */}
               <section className="search-section">
-                <h2>이벤트 찾기</h2>
+                <h2>행사 찾기</h2>
 
                 <input
                   className="search-input"
                   type="text"
-                  placeholder="이벤트명, 장르 또는 장소 검색"
+                  placeholder="행사명, 장르 또는 장소 검색"
                   value={eventKeyword}
                   onChange={(event) =>
                     setEventKeyword(event.target.value)
@@ -1908,7 +2391,7 @@ const handleDeleteEvent = async (event) => {
                 />
               </section>
 
-              {/* 이벤트 필터 */}
+              {/* 행사 필터 */}
               <section className="filter-section">
                 <div className="section-heading">
                   <h3>검색 조건</h3>
@@ -1922,7 +2405,7 @@ const handleDeleteEvent = async (event) => {
 
                 <div className="filter-group">
                   <label htmlFor="event-category-filter">
-                    이벤트 유형
+                    행사 유형
                   </label>
                   <select
                     id="event-category-filter"
@@ -1957,11 +2440,11 @@ const handleDeleteEvent = async (event) => {
                 </div>
               </section>
 
-              {/* 이벤트 목록 */}
+              {/* 행사 목록 */}
               <section className="academy-section">
                 <div className="section-heading academy-list-heading">
                   <div className="academy-list-title">
-                    <h3>이벤트 목록</h3>
+                    <h3>행사 목록</h3>
                     <span className="academy-count">
                       {visibleEvents.length}개
                     </span>
@@ -1969,7 +2452,7 @@ const handleDeleteEvent = async (event) => {
                 </div>
 
                 <div className="event-list-toolbar">
-                  {/* 왼쪽: 이벤트 유형 필터 */}
+                  {/* 왼쪽: 행사 유형 필터 */}
                   <div className="detail-class-day-filter">
                     {[
                       { value: "", label: "전체" },
@@ -1993,7 +2476,7 @@ const handleDeleteEvent = async (event) => {
                   {/* 오른쪽: 정렬 기준 */}
                   <select
                     className="sort-select"
-                    aria-label="이벤트 정렬 기준"
+                    aria-label="행사 정렬 기준"
                     value={eventSortOrder}
                     onChange={handleEventSortChange}
                     disabled={eventSortLoading}
@@ -2017,7 +2500,7 @@ const handleDeleteEvent = async (event) => {
   <div className="area-search-status">
     <span>
       {isEventNearbySearchActive
-        ? "내 주변 이벤트 검색 중"
+        ? "내 주변 행사 검색 중"
         : isEventAreaSearchActive
         ? "현재 지도 영역 검색 중"
         : "검색 조건 적용 중"}
@@ -2034,7 +2517,7 @@ const handleDeleteEvent = async (event) => {
 
                 {eventLoading ? (
                   <div className="empty-message">
-                    이벤트 정보를 불러오는 중입니다.
+                    행사 정보를 불러오는 중입니다.
                   </div>
                 ) : eventError ? (
                   <div className="error-message">
@@ -2049,7 +2532,7 @@ const handleDeleteEvent = async (event) => {
                   </div>
                 ) : visibleEvents.length === 0 ? (
                   <div className="empty-message">
-                    검색 조건에 맞는 이벤트가 없습니다.
+                    검색 조건에 맞는 행사가 없습니다.
                   </div>
                 ) : (
                   <div className="academy-list">
@@ -2107,7 +2590,9 @@ const handleDeleteEvent = async (event) => {
       {!isAdminMode && (
         <aside
           className={`detail-panel ${
-            selectedAcademy || selectedEvent ? "visible" : ""
+            selectedAcademy || selectedEvent || selectedShortTermClass
+              ? "visible"
+              : ""
           } ${isMobileFilterOpen ? "filter-open" : ""}`}
           style={{
             left: `calc(${sidebarWidth}% + 7px)`,
@@ -2407,6 +2892,114 @@ const handleDeleteEvent = async (event) => {
   </div>
   </>
 )}
+{selectedShortTermClass && mapMode === "academy" && (
+  <>
+    <div
+      className="mobile-detail-handle"
+      onPointerDown={(event) =>
+        handlePanelDragStart(event, "detail")
+      }
+      onPointerMove={handlePanelDragMove}
+      onPointerUp={handlePanelDragEnd}
+      onPointerCancel={handlePanelDragEnd}
+    >
+      <span />
+    </div>
+
+    <div className="detail-panel-content">
+      <div className="detail-panel-header">
+        <div>
+          <span className="detail-eyebrow">
+            SHORT-TERM CLASS INFORMATION
+          </span>
+          <h2>{selectedShortTermClass.title}</h2>
+        </div>
+
+        <button
+          className="detail-close-button"
+          onClick={() => {
+            setSelectedShortTermClass(null);
+            setMobilePanelState("preview");
+          }}
+          aria-label="상세 정보 닫기"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="detail-basic-info">
+        <div className="detail-info-row detail-genre-list">
+          <span>장르</span>
+          <p>{(selectedShortTermClass.genres || []).map((genre) => (
+              <span key={genre} className="genre-tag">
+                {formatGenre(genre)}
+              </span>
+            ))}</p>
+        </div>
+
+        {selectedShortTermClass.address && (
+          <div className="detail-info-row">
+            <span>장소</span>
+            <p>{selectedShortTermClass.address}</p>
+          </div>
+        )}
+
+        <div className="detail-info-row">
+          <span>기간</span>
+          <p>
+            {selectedShortTermClass.start_date}
+            {" ~ "}
+            {selectedShortTermClass.end_date}
+          </p>
+        </div>
+
+        {(selectedShortTermClass.start_time ||
+          selectedShortTermClass.end_time) && (
+          <div className="detail-info-row">
+            <span>시간</span>
+            <p>
+              {selectedShortTermClass.start_time
+                ? selectedShortTermClass.start_time.slice(0, 5)
+                : ""}
+              {selectedShortTermClass.start_time &&
+              selectedShortTermClass.end_time
+                ? " ~ "
+                : ""}
+              {selectedShortTermClass.end_time
+                ? selectedShortTermClass.end_time.slice(0, 5)
+                : ""}
+            </p>
+          </div>
+        )}
+
+        {selectedShortTermClass.registration_url && (
+          <div className="detail-info-row">
+            <span>신청</span>
+            <p>
+              <a
+                href={selectedShortTermClass.registration_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+              >
+                신청 페이지 바로가기 ↗
+              </a>
+            </p>
+          </div>
+        )}
+      </div>
+
+      {selectedShortTermClass.description && (
+        <section className="detail-class-section">
+          <h3>상세 설명</h3>
+          <p className="event-description">
+            {selectedShortTermClass.description}
+          </p>
+        </section>
+      )}
+    </div>
+  </>
+)}
         </aside>
       )}
 
@@ -2421,7 +3014,7 @@ const handleDeleteEvent = async (event) => {
             className={mapMode === "academy" ? "active" : ""}
             onClick={() => handleChangeMapMode("academy")}
           >
-            학원
+            학원 · 단기 클래스
           </button>
 
           <button
@@ -2429,7 +3022,7 @@ const handleDeleteEvent = async (event) => {
             className={mapMode === "event" ? "active" : ""}
             onClick={() => handleChangeMapMode("event")}
           >
-            이벤트
+            행사
           </button>
         </div>
       )}
@@ -2464,7 +3057,7 @@ const handleDeleteEvent = async (event) => {
         placeholder={
           mapMode === "academy"
             ? "학원명 또는 주소 검색"
-            : "이벤트명, 장르 또는 장소 검색"
+            : "행사명, 장르 또는 장소 검색"
         }
         value={mapMode === "academy" ? keyword : eventKeyword}
         onChange={(event) =>
@@ -2594,28 +3187,30 @@ const handleDeleteEvent = async (event) => {
                     </select>
                   </div>
 
-                  <div className="mobile-filter-group">
-                    <label htmlFor="mobile-price-filter">최대 수강료</label>
-                    <div className="mobile-price-input">
-                      <input
-                        id="mobile-price-filter"
-                        type="number"
-                        min="0"
-                        placeholder="금액 입력"
-                        value={maxPrice}
-                        onChange={(event) =>
-                          setMaxPrice(event.target.value)
-                        }
-                      />
-                      <span>원</span>
+                  {academyContentType !== "short-term" && (
+                    <div className="mobile-filter-group">
+                      <label htmlFor="mobile-price-filter">최대 수강료</label>
+                      <div className="mobile-price-input">
+                        <input
+                          id="mobile-price-filter"
+                          type="number"
+                          min="0"
+                          placeholder="금액 입력"
+                          value={maxPrice}
+                          onChange={(event) =>
+                            setMaxPrice(event.target.value)
+                          }
+                        />
+                        <span>원</span>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </>
               ) : (
                 <>
                   <div className="mobile-filter-group">
                     <label htmlFor="mobile-event-category-filter">
-                      이벤트 유형
+                      행사 유형
                     </label>
                     <select
                       id="mobile-event-category-filter"
@@ -2674,8 +3269,10 @@ const handleDeleteEvent = async (event) => {
                 onClick={() => setIsMobileFilterOpen(false)}
               >
                 {mapMode === "academy"
-                  ? `${visibleAcademies.length}개 학원 보기`
-                  : `${visibleEvents.length}개 이벤트 보기`}
+                  ? academyContentType === "short-term"
+                    ? `${visibleShortTermClasses.length}개 단기 클래스 보기`
+                    : `${visibleAcademies.length}개 학원 보기`
+                  : `${visibleEvents.length}개 행사 보기`}
               </button>
             </div>
 
@@ -2719,10 +3316,10 @@ const handleDeleteEvent = async (event) => {
               {mapMode === "academy"
                 ? nearbyLoading
                   ? "위치 확인 중..."
-                  : "내 주변 학원 찾기"
+                  : "내 주변 학원 · 단기 클래스 찾기"
                 : eventNearbyLoading
                   ? "위치 확인 중..."
-                  : "내 주변 이벤트 찾기"}
+                  : "내 주변 행사 찾기"}
             </button>
           </div>
 
@@ -2733,13 +3330,17 @@ const handleDeleteEvent = async (event) => {
       )}
         <div className="map-wrapper">
           <MapView
+            academyContentType={academyContentType}
             academies={visibleAcademies}
             events={visibleEvents}
+            shortTermClasses={visibleShortTermClasses}
             mode={mapMode}
             onSelect={handleSelectAcademy}
             onSelectEvent={handleSelectEvent}
+            onSelectShortTermClass={handleSelectShortTermClass}
             selectedAcademyId={selectedAcademy?.id}
             selectedEventId={selectedEvent?.id}
+            selectedShortTermClassId={selectedShortTermClass?.id}
             sidebarWidth={sidebarWidth}
             onBoundsChange={handleBoundsChange}
             fitBoundsTrigger={fitBoundsTrigger}
@@ -2761,7 +3362,7 @@ const handleDeleteEvent = async (event) => {
       onClick={() => handleChangeMapMode("academy")}
       aria-pressed={mapMode === "academy"}
     >
-      <span>학원</span>
+      <span>학원 · 단기 클래스</span>
     </button>
 
     <button
@@ -2770,7 +3371,7 @@ const handleDeleteEvent = async (event) => {
       onClick={() => handleChangeMapMode("event")}
       aria-pressed={mapMode === "event"}
     >
-      <span>이벤트</span>
+      <span>행사</span>
     </button>
   </div>
 )}

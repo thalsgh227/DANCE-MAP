@@ -3248,8 +3248,6 @@
   gap: 8px;
 }
 
-
-
 .event-list-toolbar {
   display: flex;
   align-items: center;
@@ -3267,4 +3265,52 @@
 
 .event-list-toolbar .sort-select {
   flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .academy-section > .detail-class-day-filter {
+    margin-top: 2px;
+  }
+}
+
+.genre-checkbox-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.genre-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.genre-checkbox-item input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #ff7a00;
+}
+
+.detail-info-row.detail-genre-list {
+  align-items: left;
+  margin-bottom: 8px;
+}
+
+.detail-info-row.detail-genre-list p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: left;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.detail-info-row.detail-genre-list .genre-tag {
+  margin: 0;
 }
