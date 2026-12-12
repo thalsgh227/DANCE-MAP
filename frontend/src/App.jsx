@@ -1,4 +1,3 @@
-
 import {
   useState,
   useEffect,
@@ -55,8 +54,6 @@ const getDistance = (lat1, lng1, lat2, lng2) => {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
-//const NEARBY_RADIUS = 5;
-
 function App() {
   const [academies, setAcademies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -109,76 +106,74 @@ const [isEventNearbySearchActive, setIsEventNearbySearchActive] =
   useState(false);
 const [eventNearbyLoading, setEventNearbyLoading] = useState(false);
 
-  const [genres, setGenres] = useState([]);
+const [genres, setGenres] = useState([]);
 
   // 모바일 하단 패널 상태
   // preview: 미리보기
   // expanded: 목록 확장
   // detail: 학원 상세
 
-  const [mobilePanelState, setMobilePanelState] = useState("preview");
+const [mobilePanelState, setMobilePanelState] = useState("preview");
 
   // 모바일 검색 필터 패널
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // 모바일 패널 높이 (화면 높이 대비 %)
-  const [listPanelHeight, setListPanelHeight] = useState(37);
-  const [detailPanelHeight, setDetailPanelHeight] = useState(37);
+const [listPanelHeight, setListPanelHeight] = useState(37);
+const [detailPanelHeight, setDetailPanelHeight] = useState(37);
 
   // 현재 드래그 중인 패널 정보
-  const panelDragRef = useRef(null);
+const panelDragRef = useRef(null);
 
   // 검색 및 필터
-  const [keyword, setKeyword] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("");
-  const [selectedLevel, setSelectedLevel] = useState("");
-  const [selectedDay, setSelectedDay] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+const [keyword, setKeyword] = useState("");
+const [selectedGenre, setSelectedGenre] = useState("");
+const [selectedLevel, setSelectedLevel] = useState("");
+const [selectedDay, setSelectedDay] = useState("");
+const [maxPrice, setMaxPrice] = useState("");
 
   // 정렬 기준
-  const [sortOrder, setSortOrder] = useState("default");
+const [sortOrder, setSortOrder] = useState("default");
 
   // 선택된 학원
-  const [selectedAcademy, setSelectedAcademy] = useState(null);
+const [selectedAcademy, setSelectedAcademy] = useState(null);
 
-  const [selectedClassDay, setSelectedClassDay] = useState("");
+const [selectedClassDay, setSelectedClassDay] = useState("");
 
   // 지도 영역 검색
-  const [mapBounds, setMapBounds] = useState(null);
-  const [isAreaSearchActive, setIsAreaSearchActive] = useState(false);
-  const [fitBoundsTrigger, setFitBoundsTrigger] = useState(0);
+const [mapBounds, setMapBounds] = useState(null);
+const [isAreaSearchActive, setIsAreaSearchActive] = useState(false);
+const [fitBoundsTrigger, setFitBoundsTrigger] = useState(0);
 
   // 내 위치 및 주변 학원 검색
-  const [userLocation, setUserLocation] = useState(null);
-  const [isNearbySearchActive, setIsNearbySearchActive] = useState(false);
+const [userLocation, setUserLocation] = useState(null);
+const [isNearbySearchActive, setIsNearbySearchActive] = useState(false);
   
   // 주변 검색 반경 (km)
-  const [nearbyRadius, setNearbyRadius] = useState(5);
-  const [nearbyLoading, setNearbyLoading] = useState(false);
-  const [locationError, setLocationError] = useState("");
-
-  
+const [nearbyRadius, setNearbyRadius] = useState(5);
+const [nearbyLoading, setNearbyLoading] = useState(false);
+const [locationError, setLocationError] = useState("");
 
   // 사이드바 크기 조절
-  const [sidebarWidth, setSidebarWidth] = useState(30);
-  const isResizing = useRef(false);
+const [sidebarWidth, setSidebarWidth] = useState(30);
+const isResizing = useRef(false);
 
   // 관리자 화면 상태
-  const [isAdminMode, setIsAdminMode] = useState(false);
-  const [adminTab, setAdminTab] = useState("register");
-  const [editingAcademy, setEditingAcademy] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [adminEntity, setAdminEntity] = useState("academy");
+const [isAdminMode, setIsAdminMode] = useState(false);
+const [adminTab, setAdminTab] = useState("register");
+const [editingAcademy, setEditingAcademy] = useState(null);
+const [refreshKey, setRefreshKey] = useState(0);
+const [adminEntity, setAdminEntity] = useState("academy");
 const [editingEvent, setEditingEvent] = useState(null);
 const [deletingEventId, setDeletingEventId] = useState(null);
 
   // 관리자 인증 상태
-  const [adminToken, setAdminToken] = useState(null);
-  const [adminAuthChecked, setAdminAuthChecked] = useState(false);
+const [adminToken, setAdminToken] = useState(null);
+const [adminAuthChecked, setAdminAuthChecked] = useState(false);
 
   // 삭제 상태
-  const [deletingId, setDeletingId] = useState(null);
-  const [deleteError, setDeleteError] = useState("");
+const [deletingId, setDeletingId] = useState(null);
+const [deleteError, setDeleteError] = useState("");
 
 
 useEffect(() => {
@@ -216,7 +211,7 @@ useEffect(() => {
 }, [refreshKey]);
 
   // 학원 데이터 가져오기
-  useEffect(() => {
+useEffect(() => {
     const fetchAcademies = async () => {
       try {
         setLoading(true);
@@ -237,9 +232,8 @@ useEffect(() => {
         setLoading(false);
       }
     };
-
-    fetchAcademies();
-  }, [refreshKey]);
+  fetchAcademies();
+}, [refreshKey]);
 
   // 행사 데이터 가져오기
 useEffect(() => {
@@ -728,8 +722,6 @@ const visibleShortTermClasses = useMemo(() => {
   mapBounds,
   selectedGenre,
 ]);
-
-
 
 const sortedShortTermClasses = useMemo(() => {
   const items = [...visibleShortTermClasses];
@@ -1559,17 +1551,17 @@ const handleDeleteEvent = async (event) => {
 
   return (
     <div
-  className={`app-layout mobile-panel-${mobilePanelState} ${
-    isAdminMode ? "admin-mode" : ""
-  }`}
-  style={{
-    "--mobile-panel-height": `${
-      selectedAcademy || selectedEvent
-        ? detailPanelHeight
-        : listPanelHeight
-    }dvh`,
-  }}
->
+      className={`app-layout mobile-panel-${mobilePanelState} ${
+        isAdminMode ? "admin-mode" : ""
+      }`}
+      style={{
+        "--mobile-panel-height": `${
+          selectedAcademy || selectedEvent
+            ? detailPanelHeight
+            : listPanelHeight
+        }dvh`,
+      }}
+    >
             {/* 왼쪽: 검색 및 학원 목록 */}
             <aside
         className={`sidebar ${
@@ -1603,11 +1595,9 @@ const handleDeleteEvent = async (event) => {
               : "목록 펼치기"
           }
         >
-          <span />
-          
+          <span />          
         </button>
-      </div>
-        
+      </div>      
         <div className="sidebar-content">
   <header className="sidebar-header">
     <div className="sidebar-header-top">
@@ -1616,15 +1606,12 @@ const handleDeleteEvent = async (event) => {
           <div className="logo">DANCE MAP</div>
           <p className="header-subtitle">Find Your Dance Life</p>
         </div>
-
         <span className="data-update-date">
           {lastUpdated
             ? `DATA UPDATED · ${lastUpdated}`
             : "DATA UPDATED"}
         </span>
       </div>
-
-
       <button
         type="button"
         className="admin-toggle-button"
@@ -1653,8 +1640,7 @@ const handleDeleteEvent = async (event) => {
                     로그아웃
                   </button>
                 </div>
-                
-              
+                            
                 {/* 학원 / 행사 선택 */}
                 <div className="admin-tabs">
                   <button
@@ -2492,32 +2478,30 @@ const handleDeleteEvent = async (event) => {
                     <option value="name-desc">이름 역순</option>
                   </select>
                 </div>
-
-
                 {(
-  isEventAreaSearchActive ||
-  isEventNearbySearchActive ||
-  eventKeyword.trim() !== "" ||
-  eventCategory !== "" ||
-  eventGenre !== ""
-) && (
-  <div className="area-search-status">
-    <span>
-      {isEventNearbySearchActive
-        ? "내 주변 행사 검색 중"
-        : isEventAreaSearchActive
-        ? "현재 지도 영역 검색 중"
-        : "검색 조건 적용 중"}
-    </span>
+                  isEventAreaSearchActive ||
+                  isEventNearbySearchActive ||
+                  eventKeyword.trim() !== "" ||
+                  eventCategory !== "" ||
+                  eventGenre !== ""
+                ) && (
+                  <div className="area-search-status">
+                    <span>
+                      {isEventNearbySearchActive
+                        ? "내 주변 행사 검색 중"
+                        : isEventAreaSearchActive
+                        ? "현재 지도 영역 검색 중"
+                        : "검색 조건 적용 중"}
+                    </span>
 
-    <button
-      type="button"
-      onClick={handleShowAllEvents}
-    >
-      전체 지역 보기
-    </button>
-  </div>
-)}
+                    <button
+                      type="button"
+                      onClick={handleShowAllEvents}
+                    >
+                      전체 지역 보기
+                    </button>
+                  </div>
+                )}
 
                 {eventLoading ? (
                   <div className="empty-message">
@@ -2559,14 +2543,14 @@ const handleDeleteEvent = async (event) => {
                         </p>
 
                        <div className="academy-genres event-genres">
-  <span className="genre-tag">
-    {event.category === "ETC" ? "ETC." : event.category}
-  </span>
+                        <span className="genre-tag">
+                          {event.category === "ETC" ? "ETC." : event.category}
+                        </span>
 
-  <span className="genre-tag">
-    {formatGenre(event.genre)}
-  </span>
-</div>
+                        <span className="genre-tag">
+                          {formatGenre(event.genre)}
+                        </span>
+                      </div>
 
                         <p className="academy-address">
                           {event.event_date}
@@ -2616,7 +2600,6 @@ const handleDeleteEvent = async (event) => {
             >
               <span />
             </div>
-
 
             <div className="detail-panel-content">
               <div className="detail-panel-header">
@@ -3004,7 +2987,7 @@ const handleDeleteEvent = async (event) => {
     </div>
   </>
 )}
-        </aside>
+    </aside>
       )}
 
       {/* 오른쪽: 지도 영역 */}
@@ -3031,7 +3014,7 @@ const handleDeleteEvent = async (event) => {
         </div>
       )}
         
-      {/* 모바일 전용 검색 컨트롤 */}
+{/* 모바일 전용 검색 컨트롤 */}
 {!isAdminMode && (
   <div className="mobile-map-search">
     <form
@@ -3115,8 +3098,7 @@ const handleDeleteEvent = async (event) => {
     </form>
   </div>
 )}
-
-      
+ 
       {/* 모바일 상세 검색 조건 패널 */}
       {!isAdminMode && isMobileFilterOpen && (
         <div
@@ -3384,7 +3366,6 @@ const handleDeleteEvent = async (event) => {
     </div>
   );
 }
-
 
 export default App;
   
