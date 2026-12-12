@@ -175,6 +175,7 @@
   flex-direction: column;
   gap: 10px;
   overflow: visible;
+  margin-top: 5px;
 }
 
 /* 학원 카드 */
@@ -1138,7 +1139,7 @@
 }
 
 .sort-select {
-  min-width: 125px;
+  min-width: 90px;
   padding: 8px 10px;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -1147,6 +1148,7 @@
   font-size: 13px;
   cursor: pointer;
   outline: none;
+  padding-left: 6px;
 }
 
 .sort-select:focus {
@@ -1287,7 +1289,6 @@
   padding: 28px 24px;
   box-sizing: border-box;
   overflow-y: auto;
-  position: relative;
 }
 
 /* 헤더 */
@@ -1320,15 +1321,6 @@
 }
 
 .detail-close-button {
-  position: sticky;
-  top: 12px;
-  margin-left: auto;
-  margin-right: 12px;
-  margin-bottom: -40px;
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex: 0 0 auto;
   width: 32px;
   height: 32px;
@@ -3090,6 +3082,7 @@
   margin-bottom: 15px;
   overflow-x: auto;
   scrollbar-width: none;
+  height: 46px;
 }
 
 .detail-class-day-filter::-webkit-scrollbar {
@@ -3323,4 +3316,11 @@
 
 .detail-info-row.detail-genre-list .genre-tag {
   margin: 0;
+}
+
+.short-term-address {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #888888;
+  line-height: 1.5;
 }

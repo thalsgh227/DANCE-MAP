@@ -2356,6 +2356,10 @@ const handleDeleteEvent = async (event) => {
                                 </span>
                               )}
                             </div>
+
+                            <p className="short-term-address">
+                          {item.start_date + " ~ " + item.end_date}
+                          </p>
                           </button>
                         ))}
                       </div>
@@ -2938,6 +2942,8 @@ const handleDeleteEvent = async (event) => {
             {" ~ "}
             {selectedShortTermClass.end_date}
           </p>
+
+          
         </div>
 
         {(selectedShortTermClass.start_time ||
